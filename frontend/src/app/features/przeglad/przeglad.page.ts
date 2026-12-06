@@ -3,7 +3,7 @@ import { RouterLink } from '@angular/router';
 import { POKEMONY } from '../../data/typy';
 import { InwestycjaStore } from '../../inwestycja.store';
 import { naPln } from '../../logika/pieniadze';
-import { policzOceny } from '../../logika/prawdopodobienstwo';
+import { opisLiczebnosci, policzOceny } from '../../logika/prawdopodobienstwo';
 import { NAZWA_POKEMONA } from '../../ui/etykiety';
 import { FORMAT_PIPES } from '../../ui/format.pipes';
 import { RozkladZysku } from '../../ui/rozklad-zysku';
@@ -46,20 +46,7 @@ export class PrzegladPage {
   /** Zysk przy ocenach wybranych w Scenariuszach (domyślnie same PSA 10). */
   protected readonly zysk = computed(() => this.store.scenariusz().zysk);
 
-  /** Np. „6 × PSA 10” albo „4 × PSA 10, 2 × PSA 9”. */
-  protected readonly opisOcen = computed(() => {
-    const l = policzOceny(this.store.oceny());
-    return (
-      [
-        [l.n10, 10],
-        [l.n9, 9],
-        [l.n8, 8],
-      ] as const
-    )
-      .filter(([n]) => n > 0)
-      .map(([n, o]) => `${n} × PSA ${o}`)
-      .join(', ');
-  });
+  protected readonly opisOcen = computed(() => opisLiczebnosci(policzOceny(this.store.oceny())));
 
   protected readonly przewagaGradingu = computed(() => this.zysk() - this.a().bezGradingu.zysk);
 

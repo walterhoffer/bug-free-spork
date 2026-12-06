@@ -48,3 +48,17 @@ export function policzOceny(oceny: Oceny): Liczebnosc {
   for (const o of Object.values(oceny)) w[`n${o}`]++;
   return w;
 }
+
+/** Np. „6 × PSA 10” albo „4 × PSA 10, 2 × PSA 9”. Pomija oceny, których nie ma. */
+export function opisLiczebnosci(l: Liczebnosc): string {
+  return (
+    [
+      [l.n10, 10],
+      [l.n9, 9],
+      [l.n8, 8],
+    ] as const
+  )
+    .filter(([n]) => n > 0)
+    .map(([n, o]) => `${n} × PSA ${o}`)
+    .join(', ');
+}

@@ -80,7 +80,9 @@
     <div class="kafel kafel--prog">
       <span class="kafel__etykieta">Próg opłacalności</span>
       <span class="kafel__wartosc">{{ a().prog | pln }}</span>
-      <p class="kafel__opis">średnio {{ a().prog / liczbaKart | pln }} za slab</p>
+      <p class="kafel__opis">
+        tyle muszą dać slaby (średnio {{ a().prog / liczbaKart | pln }} za sztukę)
+      </p>
     </div>
     <div class="kafel kafel--grading">
       <span class="kafel__etykieta">Grading vs sprzedaż raw</span>

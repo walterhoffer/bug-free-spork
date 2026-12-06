@@ -49,24 +49,34 @@
         <thead>
           <tr>
             <th>Pozycja</th>
-            <th class="num">Kwota</th>
+            <th class="num kol-szersza">Kwota</th>
             <th class="num">W zł</th>
-            <th>Status</th>
+            <th class="kol-szersza">Status</th>
           </tr>
         </thead>
         <tbody>
           @for (g of grupy(); track g.etap) {
             <tr class="grupa">
-              <td colspan="2">
-                <i class="kropka" [class]="'kolor-' + g.etap"></i>{{ nazwaEtapu[g.etap] }}
-              </td>
+              <td><i class="kropka" [class]="'kolor-' + g.etap"></i>{{ nazwaEtapu[g.etap] }}</td>
+              <td class="kol-szersza"></td>
               <td class="num">{{ g.suma | pln: 2 }}</td>
-              <td></td>
+              <td class="kol-szersza"></td>
             </tr>
             @for (p of g.pozycje; track p.id) {
               <tr>
                 <td>
                   {{ p.nazwa }}
+                  <div class="tylko-waskie drobne">
+                    @if (!p.wyliczone) {
+                      @if (p.ilosc > 1) {
+                        {{ p.ilosc }} ×
+                      }
+                      {{ p.kwota | kwota }} ·
+                    }
+                    <span class="plakietka" [class]="'plakietka--' + p.status">{{
+                      statusKosztu[p.status]
+                    }}</span>
+                  </div>
                   @if (p.notatka) {
                     <div class="drobne">{{ p.notatka }}</div>
                   }
@@ -74,7 +84,7 @@
                     <div class="drobne">Źródło: {{ p.kwota.zrodlo }}</div>
                   }
                 </td>
-                <td class="num">
+                <td class="num kol-szersza">
                   @if (p.wyliczone) {
                     <span class="drobne">wyliczone</span>
                   } @else {
@@ -85,7 +95,7 @@
                   }
                 </td>
                 <td class="num">{{ p.pln | pln: 2 }}</td>
-                <td>
+                <td class="kol-szersza">
                   <span class="plakietka" [class]="'plakietka--' + p.status">{{
                     statusKosztu[p.status]
                   }}</span>
@@ -94,9 +104,10 @@
             }
           }
           <tr class="suma">
-            <td colspan="2">Razem</td>
+            <td>Razem</td>
+            <td class="kol-szersza"></td>
             <td class="num">{{ store.koszty().razem | pln: 2 }}</td>
-            <td></td>
+            <td class="kol-szersza"></td>
           </tr>
         </tbody>
       </table>

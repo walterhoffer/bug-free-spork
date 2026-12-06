@@ -25,9 +25,16 @@ export function zaokr(n: number, miejsca = 2): number {
 
 const SYMBOL: Record<Waluta, string> = { PLN: 'zł', EUR: '€', USD: '$', JPY: '¥' };
 
+/**
+ * Spacja tysięcy także w liczbach 4-cyfrowych (pl-PL domyślnie pisze 2630, ale 11 500),
+ * żeby kolumny kwot wyglądały spójnie. Typy TS nie znają jeszcze wartości 'always'.
+ */
+const GRUPUJ = { useGrouping: 'always' } as unknown as Intl.NumberFormatOptions;
+
 export function formatPln(n: number, miejsca = 0): string {
   return new Intl.NumberFormat('pl-PL', {
     style: 'currency',
+    ...GRUPUJ,
     currency: 'PLN',
     minimumFractionDigits: miejsca,
     maximumFractionDigits: miejsca,
@@ -37,6 +44,7 @@ export function formatPln(n: number, miejsca = 0): string {
 export function formatKwota(k: Kwota): string {
   const grosze = k.waluta !== 'JPY' && !Number.isInteger(k.kwota) ? 2 : 0;
   const liczba = new Intl.NumberFormat('pl-PL', {
+    ...GRUPUJ,
     minimumFractionDigits: grosze,
     maximumFractionDigits: k.waluta === 'JPY' ? 0 : 2,
   }).format(k.kwota);
@@ -44,7 +52,7 @@ export function formatKwota(k: Kwota): string {
 }
 
 export function formatLiczba(n: number): string {
-  return new Intl.NumberFormat('pl-PL', { maximumFractionDigits: 2 }).format(n);
+  return new Intl.NumberFormat('pl-PL', { ...GRUPUJ, maximumFractionDigits: 2 }).format(n);
 }
 
 export function formatProcent(p: number): string {

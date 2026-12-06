@@ -2,7 +2,7 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { OCENY, Ocena, POKEMONY } from '../../data/typy';
 import { InwestycjaStore, Ustawienie } from '../../inwestycja.store';
 import { szansaZyskuPowyzej } from '../../logika/analiza';
-import { policzOceny } from '../../logika/prawdopodobienstwo';
+import { opisLiczebnosci, policzOceny } from '../../logika/prawdopodobienstwo';
 import { NAZWA_POKEMONA } from '../../ui/etykiety';
 import { FORMAT_PIPES } from '../../ui/format.pipes';
 
@@ -37,6 +37,7 @@ export class ScenariuszePage {
   );
 
   protected readonly liczebnosc = computed(() => policzOceny(this.store.oceny()));
+  protected readonly opis = computed(() => opisLiczebnosci(this.liczebnosc()));
 
   protected readonly szansaTegoWyniku = computed(() => {
     const l = this.liczebnosc();
@@ -45,7 +46,11 @@ export class ScenariuszePage {
 
   protected readonly progi = computed(() => {
     const warianty = this.store.analiza().warianty;
-    return [0, 1000, 2000, 3000, 4000, 5000].map((prog) => ({ prog, p: szansaZyskuPowyzej(warianty, prog) }));
+    const max = warianty.at(-1)?.zysk ?? 0;
+    // Progi powyżej najlepszego możliwego wyniku miałyby zawsze 0%.
+    return [0, 1000, 2000, 3000, 4000, 5000, 6000]
+      .filter((prog) => prog === 0 || prog <= max)
+      .map((prog) => ({ prog, p: szansaZyskuPowyzej(warianty, prog) }));
   });
 
   protected readonly wiersze = computed(() => {
