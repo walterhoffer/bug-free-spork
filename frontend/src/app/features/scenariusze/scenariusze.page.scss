@@ -1,0 +1,103 @@
+.karty {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  gap: var(--space-4);
+}
+
+.karty__naglowek {
+  margin-bottom: var(--space-2);
+  font-size: var(--text-sm);
+}
+
+.karta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-1) 0;
+}
+
+.karta__nazwa {
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
+
+.ustawienia {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: var(--space-4) 0;
+}
+
+.suwak {
+  display: grid;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+
+  input {
+    width: 100%;
+    accent-color: var(--accent);
+  }
+}
+
+.suwak__opis {
+  display: flex;
+  justify-content: space-between;
+}
+
+.wynik__zysk {
+  margin: 0 0 var(--space-4);
+  font-size: var(--text-2xl);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+.progi {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: grid;
+    grid-template-columns: 6rem 1fr 4.5rem;
+    align-items: center;
+    gap: var(--space-3);
+    font-size: var(--text-sm);
+  }
+}
+
+.progi__kwota {
+  color: var(--text-muted);
+}
+
+.progi__p {
+  text-align: right;
+  font-weight: 600;
+}
+
+.szansa {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 10rem;
+
+  .pasek {
+    flex: 1;
+    height: 0.5rem;
+  }
+
+  .liczba {
+    width: 4.5rem;
+    text-align: right;
+  }
+}
+
+.biezacy td {
+  background: var(--accent-soft);
+}
+
+.rozwin {
+  margin-top: var(--space-3);
+}
