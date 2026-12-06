@@ -15,6 +15,11 @@ export class KosztyPage {
   protected readonly nazwaEtapu = NAZWA_ETAPU;
   protected readonly statusKosztu = STATUS_KOSZTU;
   protected readonly statusy: StatusKosztu[] = ['zaplacone', 'znane', 'szacunek'];
+  protected readonly opisStatusu: Record<StatusKosztu, string> = {
+    zaplacone: 'już wydane',
+    znane: 'z cennika, do zapłaty',
+    szacunek: 'może się zmienić',
+  };
   protected readonly dane = this.store.dane;
 
   protected readonly grupy = computed(() =>

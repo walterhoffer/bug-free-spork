@@ -5,38 +5,49 @@
 
     <p class="razem liczba">{{ store.koszty().razem | pln }}</p>
 
-    <h3 class="podtytul">Na co idą pieniądze</h3>
-    <div class="pasek pasek--duzy" role="img" aria-label="Udział etapów w kosztach">
-      @for (g of grupy(); track g.etap) {
-        <span [class]="'kolor-' + g.etap" [style.width.%]="udzial(g.suma)"></span>
-      }
-    </div>
-    <ul class="legenda">
-      @for (g of grupy(); track g.etap) {
-        <li>
-          <i [class]="'kolor-' + g.etap"></i>
-          {{ nazwaEtapu[g.etap] }}: <strong class="liczba">{{ g.suma | pln }}</strong> ({{
-            udzial(g.suma) / 100 | procent
-          }})
-        </li>
-      }
-    </ul>
+    <div class="rozbicia">
+      <div>
+        <h3 class="podtytul">Na co idą pieniądze</h3>
+        <ul class="rozbicie">
+          @for (g of grupy(); track g.etap) {
+            <li>
+              <span class="rozbicie__nazwa">
+                <i class="kropka" [class]="'kolor-' + g.etap"></i>{{ nazwaEtapu[g.etap] }}
+              </span>
+              <span class="rozbicie__kwota liczba">{{ g.suma | pln }}</span>
+              <span class="rozbicie__proc liczba">{{ udzial(g.suma) / 100 | procent }}</span>
+              <span class="rozbicie__tor" aria-hidden="true">
+                <span [class]="'kolor-' + g.etap" [style.width.%]="udzial(g.suma)"></span>
+              </span>
+            </li>
+          }
+        </ul>
+      </div>
 
-    <h3 class="podtytul">Jak pewne są te kwoty</h3>
-    <div class="pasek" role="img" aria-label="Udział kwot zapłaconych, znanych i szacowanych">
-      @for (s of statusy; track s) {
-        <span [class]="'kolor-' + s" [style.width.%]="udzial(store.koszty().wgStatusu[s])"></span>
-      }
+      <div>
+        <h3 class="podtytul">Jak pewne są te kwoty</h3>
+        <ul class="rozbicie">
+          @for (s of statusy; track s) {
+            <li>
+              <span class="rozbicie__nazwa">
+                <span class="plakietka" [class]="'plakietka--' + s">{{ statusKosztu[s] }}</span>
+                <span class="drobne">{{ opisStatusu[s] }}</span>
+              </span>
+              <span class="rozbicie__kwota liczba">{{ store.koszty().wgStatusu[s] | pln }}</span>
+              <span class="rozbicie__proc liczba">{{
+                udzial(store.koszty().wgStatusu[s]) / 100 | procent
+              }}</span>
+              <span class="rozbicie__tor" aria-hidden="true">
+                <span
+                  [class]="'kolor-' + s"
+                  [style.width.%]="udzial(store.koszty().wgStatusu[s])"
+                ></span>
+              </span>
+            </li>
+          }
+        </ul>
+      </div>
     </div>
-    <ul class="legenda">
-      @for (s of statusy; track s) {
-        <li>
-          <i [class]="'kolor-' + s"></i>
-          {{ statusKosztu[s] }}:
-          <strong class="liczba">{{ store.koszty().wgStatusu[s] | pln }}</strong>
-        </li>
-      }
-    </ul>
   </section>
 
   <section class="panel">
