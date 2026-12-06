@@ -1,0 +1,117 @@
+<div class="strona">
+  <section class="panel hero">
+    <div class="hero__glowny">
+      <span class="kafel__etykieta">Zysk oczekiwany</span>
+      <p
+        class="hero__zysk liczba"
+        [class.dodatni]="a().zyskOczekiwany >= 0"
+        [class.ujemny]="a().zyskOczekiwany < 0"
+      >
+        {{ a().zyskOczekiwany | pln: 0 : true }}
+      </p>
+      <p class="kafel__opis">
+        Średnia ze wszystkich możliwych ocen ważona ich szansą, przy spadku cen slabów o
+        <strong>{{ store.spadekCen() }}%</strong>. Przy cenach z ofert:
+        <strong class="liczba">{{
+          store.analizaBezSpadku().zyskOczekiwany | pln: 0 : true
+        }}</strong>.
+        <a routerLink="/scenariusze">Zmień w scenariuszach →</a>
+      </p>
+    </div>
+
+    <dl class="hero__zakres">
+      <div>
+        <dt>Słaby wynik</dt>
+        <dd class="liczba">{{ a().pesymistyczny | pln: 0 : true }}</dd>
+        <span class="drobne">5% wyników jest gorszych</span>
+      </div>
+      <div>
+        <dt>Mediana</dt>
+        <dd class="liczba">{{ a().mediana | pln: 0 : true }}</dd>
+        <span class="drobne">połowa wyników jest lepsza</span>
+      </div>
+      <div>
+        <dt>Szansa na zysk</dt>
+        <dd class="liczba">{{ a().szansaNaZysk | procent }}</dd>
+        <span class="drobne">wg raportu populacji PSA</span>
+      </div>
+    </dl>
+  </section>
+
+  <div class="kafle">
+    <div class="kafel">
+      <span class="kafel__etykieta">Wkład</span>
+      <span class="kafel__wartosc">{{ store.koszty().razem | pln }}</span>
+      <p class="kafel__opis">
+        {{ store.koszty().wgStatusu.szacunek | pln }} to wciąż szacunki.
+        <a routerLink="/koszty">Szczegóły →</a>
+      </p>
+    </div>
+    <div class="kafel">
+      <span class="kafel__etykieta">Koszt jednego slaba</span>
+      <span class="kafel__wartosc">{{ store.kosztNaSlab() | pln }}</span>
+      <p class="kafel__opis">
+        Po odliczeniu {{ store.zwrotZReszty() | pln }} ze sprzedaży reszty boxów.
+      </p>
+    </div>
+    <div class="kafel">
+      <span class="kafel__etykieta">Próg opłacalności</span>
+      <span class="kafel__wartosc">{{ a().prog | pln }}</span>
+      <p class="kafel__opis">
+        Za tyle łącznie trzeba sprzedać {{ liczbaKart }} slabów, średnio
+        {{ a().prog / liczbaKart | pln }} za kartę.
+      </p>
+    </div>
+    <div class="kafel">
+      <span class="kafel__etykieta">Grading się opłaca?</span>
+      <span
+        class="kafel__wartosc"
+        [class.dodatni]="przewagaGradingu() >= 0"
+        [class.ujemny]="przewagaGradingu() < 0"
+      >
+        {{ przewagaGradingu() | pln: 0 : true }}
+      </span>
+      <p class="kafel__opis">
+        Względem sprzedaży kart bez gradingu ({{ a().bezGradingu.zysk | pln: 0 : true }} zysku).
+      </p>
+    </div>
+  </div>
+
+  <section class="panel">
+    <h2>Gdzie jesteś</h2>
+    <ol class="etapy">
+      @for (e of etapy(); track e.nazwa; let i = $index) {
+        <li
+          [class]="'etap etap--' + e.stan"
+          [attr.aria-current]="e.stan === 'teraz' ? 'step' : null"
+        >
+          <span class="etap__nr">
+            @if (e.stan === 'zrobione') {
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="3"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <path d="M5 12.5l4.5 4.5L19 7.5" />
+              </svg>
+            } @else {
+              {{ i + 1 }}
+            }
+          </span>
+          <span class="etap__nazwa">{{ e.nazwa }}</span>
+        </li>
+      }
+    </ol>
+  </section>
+
+  <p class="uwaga">
+    <strong>Podatek:</strong> sprzedaż po {{ wolneOdPit() }} (pół roku od końca miesiąca zakupu)
+    jest zwolniona z PIT, a wcześniejsza nie. Teraz liczę podatek
+    {{ store.dane.ustawienia.podatek }}%. Potwierdź to u księgowego.
+  </p>
+</div>

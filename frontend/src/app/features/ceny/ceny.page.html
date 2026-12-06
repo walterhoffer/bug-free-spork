@@ -1,0 +1,156 @@
+<div class="strona">
+  <section class="panel">
+    <h2>Ceny sprzedaży</h2>
+    <p class="panel__opis">
+      Za jedną kartę, przed prowizją. Ceny z ofert to najtańsza oferta, a nie transakcja.
+    </p>
+    <div class="tabela-scroll">
+      <table class="tabela">
+        <thead>
+          <tr>
+            <th>Ocena</th>
+            @for (p of pokemony; track p) {
+              <th class="num">{{ nazwa[p] }}</th>
+            }
+          </tr>
+        </thead>
+        <tbody>
+          @for (o of oceny; track o) {
+            <tr>
+              <td>
+                <strong>PSA {{ o }}</strong>
+              </td>
+              @for (p of pokemony; track p) {
+                <td class="num">
+                  <div class="cena liczba">{{ pln(dane.ceny[p][o]) | pln }}</div>
+                  <div class="drobne">
+                    @if (dane.ceny[p][o].waluta !== 'PLN') {
+                      {{ dane.ceny[p][o] | kwota }} ·
+                    }
+                    {{ dane.ceny[p][o].zrodlo }}
+                  </div>
+                  @if (dane.ceny[p][o].szacunek) {
+                    <span class="plakietka plakietka--szacunek">szacunek</span>
+                  }
+                </td>
+              }
+            </tr>
+          }
+          <tr>
+            <td><strong>Bez gradingu</strong></td>
+            @for (p of pokemony; track p) {
+              <td class="num">
+                <div class="cena liczba">{{ pln(dane.cenyBezGradingu[p]) | pln }}</div>
+                <div class="drobne">
+                  {{ dane.cenyBezGradingu[p] | kwota }} · {{ dane.cenyBezGradingu[p].zrodlo }}
+                </div>
+              </td>
+            }
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <div class="siatka-2">
+    <section class="panel">
+      <h2>Szanse ocen</h2>
+      <p class="panel__opis">Raport populacji PSA z {{ dane.dataPopulacji }}, tylko oceny 8–10.</p>
+      <table class="tabela">
+        <thead>
+          <tr>
+            <th>Ocena</th>
+            @for (p of pokemony; track p) {
+              <th class="num">{{ nazwa[p] }}</th>
+            }
+          </tr>
+        </thead>
+        <tbody>
+          @for (o of oceny; track o) {
+            <tr>
+              <td>PSA {{ o }}</td>
+              @for (p of pokemony; track p) {
+                <td class="num">
+                  <strong>{{ store.szanse()[p][o] | procent }}</strong>
+                  <div class="drobne">{{ dane.populacja[p][o] }} szt.</div>
+                </td>
+              }
+            </tr>
+          }
+        </tbody>
+      </table>
+    </section>
+
+    <section class="panel">
+      <h2>Kursy i ustawienia</h2>
+      <p class="panel__opis">Wszystko z pliku danych.</p>
+      <table class="tabela">
+        <tbody>
+          @for (k of kursy; track k.waluta) {
+            <tr>
+              <td>{{ k.ile }} {{ k.waluta }}</td>
+              <td class="num">{{ k.kurs | pln: 2 }}</td>
+            </tr>
+          }
+          <tr>
+            <td>Prowizja sprzedaży</td>
+            <td class="num">{{ dane.ustawienia.prowizjaSprzedazy }}%</td>
+          </tr>
+          <tr>
+            <td>Podatek od zysku</td>
+            <td class="num">{{ dane.ustawienia.podatek }}%</td>
+          </tr>
+          <tr>
+            <td>Reszta boxa (otwarty zestaw)</td>
+            <td class="num">{{ dane.resztaBoxow.cenaZaZestaw | kwota }}</td>
+          </tr>
+          <tr>
+            <td>Data zakupu</td>
+            <td class="num">{{ dane.ustawienia.dataZakupu }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+  </div>
+
+  <section class="panel">
+    <h2>Karty</h2>
+    <p class="panel__opis">Gdy karta wróci z PSA albo się sprzeda, wpisz to w pliku danych.</p>
+    <div class="tabela-scroll">
+      <table class="tabela">
+        <thead>
+          <tr>
+            <th>Karta</th>
+            <th>Status</th>
+            <th class="num">Ocena</th>
+            <th class="num">Sprzedana za</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (k of karty(); track k.id) {
+            <tr>
+              <td>
+                {{ nazwa[k.pokemon] }} #{{ k.nr }}
+                <div class="drobne">{{ k.numer }}</div>
+              </td>
+              <td>
+                <span class="plakietka" [class.plakietka--zaplacone]="k.status === 'sprzedana'">{{
+                  statusKarty[k.status]
+                }}</span>
+              </td>
+              <td class="num">{{ k.ocena ? 'PSA ' + k.ocena : '–' }}</td>
+              <td class="num">
+                @if (k.sprzedanaZa) {
+                  {{ pln(k.sprzedanaZa) | pln }}
+                  <div class="drobne">{{ k.sprzedanaZa | kwota }}</div>
+                } @else {
+                  –
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
