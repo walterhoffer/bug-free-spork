@@ -1,3 +1,14 @@
+.tryby {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-3);
+  margin-bottom: var(--space-5);
+}
+
+.suwak--wylaczony {
+  opacity: 0.45;
+}
+
 .suwaki {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));

@@ -1,16 +1,55 @@
 <div class="strona">
   <section class="panel">
     <h2>A gdyby kupić więcej?</h2>
-    <p class="panel__opis">
-      Ten sam zakup w innej skali: ZenMarket, jedna paczka EMS, odprawa i jedno zgłoszenie do PSA. Z
-      każdego boxa idą do gradingu 2 karty. Zysk to średnia ze wszystkich możliwych ocen.
-    </p>
+    <p class="panel__opis">{{ opisWariantu() }}</p>
+
+    <div class="tryby">
+      <div class="segment" role="group" aria-label="Skąd boxy">
+        <button
+          type="button"
+          [class.active]="!naMiejscu()"
+          [attr.aria-pressed]="!naMiejscu()"
+          (click)="naMiejscu.set(false)"
+        >
+          Przez ZenMarket
+        </button>
+        <button
+          type="button"
+          [class.active]="naMiejscu()"
+          [attr.aria-pressed]="naMiejscu()"
+          (click)="naMiejscu.set(true)"
+        >
+          Na miejscu
+        </button>
+      </div>
+      <div class="segment" role="group" aria-label="Grading">
+        <button
+          type="button"
+          [class.active]="zGradingiem()"
+          [attr.aria-pressed]="zGradingiem()"
+          (click)="zGradingiem.set(true)"
+        >
+          Z gradingiem
+        </button>
+        <button
+          type="button"
+          [class.active]="!zGradingiem()"
+          [attr.aria-pressed]="!zGradingiem()"
+          (click)="zGradingiem.set(false)"
+        >
+          Bez gradingu
+        </button>
+      </div>
+    </div>
 
     <div class="suwaki">
       <label class="suwak">
         <span class="suwak__opis">
           Liczba boxów
-          <strong class="liczba">{{ boxow(boxy()) }} · {{ wynik().karty }} slabów</strong>
+          <strong class="liczba"
+            >{{ boxow(boxy()) }} · {{ wynik().karty }}
+            {{ zGradingiem() ? 'slabów' : 'kart' }}</strong
+          >
         </span>
         <input
           type="range"
@@ -21,9 +60,9 @@
           (input)="ustawBoxy($event)"
         />
       </label>
-      <label class="suwak">
+      <label class="suwak" [class.suwak--wylaczony]="!zGradingiem()">
         <span class="suwak__opis">
-          Spadek cen slabów
+          {{ zGradingiem() ? 'Spadek cen slabów' : 'Spadek cen (dotyczy tylko slabów)' }}
           <strong class="liczba">{{ store.spadekCen() }}%</strong>
         </span>
         <input
@@ -32,6 +71,7 @@
           max="40"
           step="5"
           [value]="store.spadekCen()"
+          [disabled]="!zGradingiem()"
           (input)="spadek($event)"
         />
       </label>
@@ -44,12 +84,14 @@
         <p class="kafel__opis">wszystko do momentu sprzedaży</p>
       </div>
       <div class="kafel kafel--slab">
-        <span class="kafel__etykieta">Koszt jednego slaba</span>
-        <span class="kafel__wartosc">{{ wynik().kosztNaSlab | pln }}</span>
+        <span class="kafel__etykieta">{{
+          zGradingiem() ? 'Koszt jednego slaba' : 'Koszt jednej karty'
+        }}</span>
+        <span class="kafel__wartosc">{{ wynik().kosztNaKarte | pln }}</span>
         <p class="kafel__opis">wkład / {{ wynik().karty }} kart</p>
       </div>
       <div class="kafel kafel--zysk">
-        <span class="kafel__etykieta">Średni zysk</span>
+        <span class="kafel__etykieta">{{ zGradingiem() ? 'Średni zysk' : 'Zysk' }}</span>
         <span
           class="kafel__wartosc"
           [class.dodatni]="wynik().zyskOczekiwany >= 0"
@@ -58,12 +100,20 @@
           {{ wynik().zyskOczekiwany | pln: 0 : true }}
         </span>
         <p class="kafel__opis">{{ wynik().roi | procent }} zwrotu z wkładu</p>
+        <p class="kafel__opis">
+          {{ zGradingiem() ? 'bez gradingu' : 'z gradingiem' }}:
+          <strong class="liczba">{{ drugiWariant().zyskOczekiwany | pln: 0 : true }}</strong>
+        </p>
       </div>
       <div class="kafel kafel--ryzyko">
         <span class="kafel__etykieta">Szansa na stratę</span>
         <span class="kafel__wartosc">{{ wynik().szansaNaStrate | procent }}</span>
         <p class="kafel__opis">
-          w 5% najgorszych przypadków zysk poniżej {{ wynik().pesymistyczny | pln: 0 : true }}
+          @if (zGradingiem()) {
+            w 5% najgorszych przypadków zysk poniżej {{ wynik().pesymistyczny | pln: 0 : true }}
+          } @else {
+            bez ocen nie ma losowości; ryzyko to tylko ceny raw
+          }
         </p>
       </div>
     </div>
@@ -71,18 +121,15 @@
 
   <section class="panel">
     <h2>Porównanie</h2>
-    <p class="panel__opis">
-      Część kosztów jest stała (podstawa EMS, odprawa, wysyłka do PSA), więc im więcej boxów, tym
-      taniej wychodzi jeden slab. Kliknij wiersz, żeby zobaczyć szczegóły.
-    </p>
+    <p class="panel__opis">{{ opisPorownania() }} Kliknij wiersz, żeby zobaczyć szczegóły.</p>
     <div class="tabela-scroll">
       <table class="tabela porownanie">
         <thead>
           <tr>
             <th>Boxy</th>
             <th class="num kol-szersza">Wkład</th>
-            <th class="porownanie__slab">Koszt slaba</th>
-            <th class="num">Średni zysk</th>
+            <th class="porownanie__slab">{{ zGradingiem() ? 'Koszt slaba' : 'Koszt karty' }}</th>
+            <th class="num">{{ zGradingiem() ? 'Średni zysk' : 'Zysk' }}</th>
             <th class="num kol-szersza">Zwrot</th>
             <th class="num kol-szersza">Szansa na stratę</th>
           </tr>
@@ -108,7 +155,7 @@
                   <span class="porownanie__pasek" aria-hidden="true">
                     <span [style.width.%]="w.pasek"></span>
                   </span>
-                  <span class="liczba">{{ w.kosztNaSlab | pln }}</span>
+                  <span class="liczba">{{ w.kosztNaKarte | pln }}</span>
                 </div>
               </td>
               <td
@@ -130,7 +177,11 @@
   <div class="siatka-2">
     <section class="panel">
       <h2>Koszty: {{ boxow(boxy()) }}</h2>
-      <p class="panel__opis">Wszystko w złotówkach, po kursach z zakładki „Ceny i karty”.</p>
+      <p class="panel__opis">
+        {{ naMiejscu() ? 'Zakup na miejscu' : 'Przez ZenMarket z wysyłką' }},
+        {{ zGradingiem() ? 'z gradingiem PSA' : 'bez gradingu' }}. W złotówkach, po kursach z
+        zakładki „Ceny i karty”.
+      </p>
       <table class="tabela">
         <tbody>
           @for (p of wynik().pozycje; track p.nazwa) {
@@ -188,6 +239,19 @@
           </tr>
         </tbody>
       </table>
+      @if (naMiejscu()) {
+        <p class="uwaga">
+          <strong>Na miejscu:</strong> liczę tylko cenę boxów, bez prowizji ZenMarket, wysyłki, cła
+          i VAT. Przywożąc boxy w bagażu, możesz bez cła i VAT wwieźć towar do 430 € na osobę
+          (podróż samolotem). Nadwyżkę trzeba zgłosić na lotnisku. Nie liczę też kosztu podróży.
+        </p>
+      }
+      @if (!zGradingiem()) {
+        <p class="uwaga">
+          <strong>Bez gradingu:</strong> karty idą po cenach raw z zakładki „Ceny i karty”, bez
+          spadku cen (tak samo jak w kaflu „Grading vs sprzedaż raw” na Przeglądzie).
+        </p>
+      }
       <p class="uwaga">
         <strong>Uwaga:</strong> ceny slabów są takie same niezależnie od liczby sztuk. Wystawienie
         kilkudziesięciu slabów tej samej karty naraz może zbić cenę, więc przy dużej liczbie boxów

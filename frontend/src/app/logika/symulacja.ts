@@ -9,10 +9,23 @@ export interface PozycjaSymulacji {
   opis?: string;
 }
 
+/** Warianty symulacji. Domyślnie: zakup przez ZenMarket z wysyłką do Polski i grading w PSA. */
+export interface OpcjeSymulacji {
+  /** false: karty sprzedawane raw, bez PSA. */
+  zGradingiem?: boolean;
+  /**
+   * true: boxy kupione osobiście w Japonii. Odpadają prowizja i zasilenie konta ZenMarket,
+   * EMS, odprawa, cło i VAT. Zostaje cena boxów.
+   */
+  naMiejscu?: boolean;
+}
+
 export interface KosztySymulacji {
   boxy: number;
+  zGradingiem: boolean;
+  naMiejscu: boolean;
   karty: number;
-  /** Waga paczki EMS po zaokrągleniu w górę do 0,5 kg. */
+  /** Waga paczki EMS po zaokrągleniu w górę do 0,5 kg (0 przy zakupie na miejscu). */
   wagaKg: number;
   /** Czy wartość celna przekracza próg zwolnienia z cła. */
   zClem: boolean;
@@ -21,7 +34,8 @@ export interface KosztySymulacji {
 }
 
 export interface WynikSymulacji extends KosztySymulacji {
-  kosztNaSlab: number;
+  /** Wkład podzielony na karty (slaby albo karty raw). */
+  kosztNaKarte: number;
   zyskOczekiwany: number;
   /** Zysk jako ułamek wkładu. */
   roi: number;
@@ -30,43 +44,68 @@ export interface WynikSymulacji extends KosztySymulacji {
   pesymistyczny: number;
 }
 
-/** Koszty zakupu `n` boxów tą samą drogą: ZenMarket → EMS → odprawa → PSA. */
-export function kosztySymulacji(dane: Dane, n: number): KosztySymulacji {
+/**
+ * Koszty zakupu `n` boxów: ZenMarket → EMS → odprawa → PSA.
+ * Bez gradingu odpadają opłaty PSA i wysyłka do PSA; na miejscu odpada wszystko poza boxami.
+ */
+export function kosztySymulacji(
+  dane: Dane,
+  n: number,
+  { zGradingiem = true, naMiejscu = false }: OpcjeSymulacji = {},
+): KosztySymulacji {
   const s = dane.symulacja;
   const pln = (k: Parameters<typeof naPln>[0]) => naPln(k, dane.kursy);
   const karty = 2 * n;
 
   const boxy = n * pln(s.cenaBoxu);
-  const prowizja = n * pln(s.prowizjaNaBox);
-  const wagaKg = Math.ceil((n * s.wagaBoxuKg + s.wagaOpakowaniaKg) * 2) / 2;
-  const ems = pln(s.emsStala) + wagaKg * pln(s.emsZaKg);
-  const zasilenie = ((boxy + prowizja + ems) * s.zasilenieProc) / 100;
+  const pozycje: PozycjaSymulacji[] = [{ nazwa: `Boxy (${n} szt.)`, pln: boxy }];
+  let wagaKg = 0;
+  let zClem = false;
 
-  const wartoscCelna = boxy + ems;
-  const zClem = wartoscCelna > pln(s.progCla);
-  const clo = zClem ? (wartoscCelna * dane.import.stawkaCla) / 100 : 0;
-  const vat = ((wartoscCelna + clo) * dane.import.stawkaVat) / 100;
+  if (!naMiejscu) {
+    const prowizja = n * pln(s.prowizjaNaBox);
+    wagaKg = Math.ceil((n * s.wagaBoxuKg + s.wagaOpakowaniaKg) * 2) / 2;
+    const ems = pln(s.emsStala) + wagaKg * pln(s.emsZaKg);
+    const zasilenie = ((boxy + prowizja + ems) * s.zasilenieProc) / 100;
 
-  const pozycje: PozycjaSymulacji[] = [
-    { nazwa: `Boxy (${n} szt.)`, pln: boxy },
-    { nazwa: 'Prowizja ZenMarket', pln: prowizja },
-    { nazwa: `Zasilenie konta ZenMarket (${s.zasilenieProc}%)`, pln: zasilenie },
-    {
-      nazwa: 'EMS Japonia → Polska',
-      pln: ems,
-      opis: `paczka ok. ${wagaKg.toLocaleString('pl-PL')} kg`,
-    },
-    { nazwa: 'Obsługa odprawy celnej', pln: pln(s.odprawa) },
-    {
-      nazwa: `Cło ${dane.import.stawkaCla.toLocaleString('pl-PL')}%`,
-      pln: clo,
-      opis: zClem ? undefined : 'wartość poniżej progu zwolnienia z cła',
-    },
-    { nazwa: `VAT importowy ${dane.import.stawkaVat}%`, pln: vat },
-    { nazwa: `PSA (${karty} kart)`, pln: karty * pln(s.gradingZaKarte) },
-    { nazwa: 'Wysyłka do PSA i z powrotem', pln: pln(s.wysylkaPsa) },
-  ];
-  return { boxy: n, karty, wagaKg, zClem, pozycje, razem: pozycje.reduce((a, p) => a + p.pln, 0) };
+    const wartoscCelna = boxy + ems;
+    zClem = wartoscCelna > pln(s.progCla);
+    const clo = zClem ? (wartoscCelna * dane.import.stawkaCla) / 100 : 0;
+    const vat = ((wartoscCelna + clo) * dane.import.stawkaVat) / 100;
+
+    pozycje.push(
+      { nazwa: 'Prowizja ZenMarket', pln: prowizja },
+      { nazwa: `Zasilenie konta ZenMarket (${s.zasilenieProc}%)`, pln: zasilenie },
+      {
+        nazwa: 'EMS Japonia → Polska',
+        pln: ems,
+        opis: `paczka ok. ${wagaKg.toLocaleString('pl-PL')} kg`,
+      },
+      { nazwa: 'Obsługa odprawy celnej', pln: pln(s.odprawa) },
+      {
+        nazwa: `Cło ${dane.import.stawkaCla.toLocaleString('pl-PL')}%`,
+        pln: clo,
+        opis: zClem ? undefined : 'wartość poniżej progu zwolnienia z cła',
+      },
+      { nazwa: `VAT importowy ${dane.import.stawkaVat}%`, pln: vat },
+    );
+  }
+  if (zGradingiem) {
+    pozycje.push(
+      { nazwa: `PSA (${karty} kart)`, pln: karty * pln(s.gradingZaKarte) },
+      { nazwa: 'Wysyłka do PSA i z powrotem', pln: pln(s.wysylkaPsa) },
+    );
+  }
+  return {
+    boxy: n,
+    zGradingiem,
+    naMiejscu,
+    karty,
+    wagaKg,
+    zClem,
+    pozycje,
+    razem: pozycje.reduce((a, p) => a + p.pln, 0),
+  };
 }
 
 interface Wynik {
@@ -107,12 +146,29 @@ function rozkladPokemona(dane: Dane, pokemon: Pokemon, n: number, spadekProc: nu
   return wyniki;
 }
 
-/** Koszty i rozkład zysku przy `n` boxach. Ocena każdej karty losowana z raportu populacji. */
-export function symuluj(dane: Dane, n: number, spadekProc: number): WynikSymulacji {
-  const koszty = kosztySymulacji(dane, n);
+/** Bez gradingu karty idą po cenach raw: jeden pewny wynik. */
+function rozkladRaw(dane: Dane, pokemon: Pokemon, n: number): Wynik[] {
+  return [{ slaby: n * naPln(dane.cenyBezGradingu[pokemon], dane.kursy), p: 1 }];
+}
+
+/**
+ * Koszty i rozkład zysku przy `n` boxach. Z gradingiem ocena każdej karty jest losowana
+ * z raportu populacji, a spadek cen dotyczy slabów. Bez gradingu karty idą po cenach raw,
+ * bez spadku (tak samo jak w kaflu „Grading vs sprzedaż raw”).
+ */
+export function symuluj(
+  dane: Dane,
+  n: number,
+  spadekProc: number,
+  opcje: OpcjeSymulacji = {},
+): WynikSymulacji {
+  const koszty = kosztySymulacji(dane, n, opcje);
+  const { zGradingiem } = koszty;
   const reszta = n * naPln(dane.resztaBoxow.cenaZaZestaw, dane.kursy);
-  const umbreon = rozkladPokemona(dane, 'umbreon', n, spadekProc);
-  const espeon = rozkladPokemona(dane, 'espeon', n, spadekProc);
+  const rozklad = (p: Pokemon) =>
+    zGradingiem ? rozkladPokemona(dane, p, n, spadekProc) : rozkladRaw(dane, p, n);
+  const umbreon = rozklad('umbreon');
+  const espeon = rozklad('espeon');
 
   const zyski: { zysk: number; p: number }[] = [];
   for (const u of umbreon) {
@@ -137,7 +193,7 @@ export function symuluj(dane: Dane, n: number, spadekProc: number): WynikSymulac
 
   return {
     ...koszty,
-    kosztNaSlab: koszty.razem / koszty.karty,
+    kosztNaKarte: koszty.razem / koszty.karty,
     zyskOczekiwany,
     roi: zyskOczekiwany / koszty.razem,
     szansaNaStrate,

@@ -19,9 +19,22 @@ export class SymulacjaPage {
   /** Tyle boxów kupiłeś naprawdę. */
   protected readonly twojeBoxy = this.store.dane.resztaBoxow.sztuk;
   protected readonly boxy = signal(this.twojeBoxy);
+  /** false: karty sprzedawane raw, bez PSA. */
+  protected readonly zGradingiem = signal(true);
+  /** true: boxy kupione osobiście w Japonii, bez ZenMarket, wysyłki i odprawy. */
+  protected readonly naMiejscu = signal(false);
+
+  private opcje(zGradingiem = this.zGradingiem()) {
+    return { zGradingiem, naMiejscu: this.naMiejscu() };
+  }
 
   protected readonly wynik = computed(() =>
-    symuluj(this.store.dane, this.boxy(), this.store.spadekCen()),
+    symuluj(this.store.dane, this.boxy(), this.store.spadekCen(), this.opcje()),
+  );
+
+  /** Ten sam zakup w drugim wariancie, do porównania w kaflu zysku. */
+  protected readonly drugiWariant = computed(() =>
+    symuluj(this.store.dane, this.boxy(), this.store.spadekCen(), this.opcje(!this.zGradingiem())),
   );
 
   protected readonly porownanie = computed(() => {
@@ -29,9 +42,31 @@ export class SymulacjaPage {
     const liczby = [...new Set([...POROWNANIE, this.boxy()])]
       .filter((n) => n <= max)
       .sort((a, b) => a - b);
-    const wiersze = liczby.map((n) => symuluj(this.store.dane, n, this.store.spadekCen()));
-    const najdrozszy = Math.max(...wiersze.map((w) => w.kosztNaSlab));
-    return wiersze.map((w) => ({ ...w, pasek: (w.kosztNaSlab / najdrozszy) * 100 }));
+    const wiersze = liczby.map((n) =>
+      symuluj(this.store.dane, n, this.store.spadekCen(), this.opcje()),
+    );
+    const najdrozszy = Math.max(...wiersze.map((w) => w.kosztNaKarte));
+    return wiersze.map((w) => ({ ...w, pasek: (w.kosztNaKarte / najdrozszy) * 100 }));
+  });
+
+  protected readonly opisWariantu = computed(() => {
+    const skad = this.naMiejscu()
+      ? 'Boxy kupione osobiście w Japonii: bez ZenMarket, wysyłki, odprawy, cła i VAT.'
+      : 'Boxy przez ZenMarket, jedna paczka EMS i odprawa.';
+    const co = this.zGradingiem()
+      ? 'Z każdego boxa 2 karty idą do PSA w jednym zgłoszeniu; zysk to średnia ze wszystkich możliwych ocen.'
+      : 'Z każdego boxa 2 karty sprzedajesz od razu, po cenach raw z zakładki „Ceny i karty”.';
+    return `${skad} ${co}`;
+  });
+
+  protected readonly opisPorownania = computed(() => {
+    const stale = [
+      ...(this.naMiejscu() ? [] : ['podstawa EMS', 'odprawa']),
+      ...(this.zGradingiem() ? ['wysyłka do PSA'] : []),
+    ];
+    return stale.length
+      ? `Część kosztów jest stała (${stale.join(', ')}), więc im więcej boxów, tym taniej wychodzi jedna karta.`
+      : 'Wszystkie koszty rosną razem z liczbą boxów, więc koszt jednej karty się nie zmienia.';
   });
 
   protected ustawBoxy(e: Event): void {
