@@ -103,6 +103,11 @@ const CENY_BEZ_GRADINGU: Dane['cenyBezGradingu'] = {
   espeon: usd(45, 'sprzedaże raw $40–48, grudzień 2026'),
 };
 
+const OBRAZKI: Dane['obrazki'] = {
+  umbreon: 'https://www.pokemon-card.com/assets/images/card_images/large/MF/050594_P_BURAKKIIEKKUSU.jpg',
+  espeon: 'https://www.pokemon-card.com/assets/images/card_images/large/MF/050593_P_EFUIIEKKUSU.jpg',
+};
+
 const POPULACJA: Dane['populacja'] = {
   umbreon: { 10: 1246, 9: 139, 8: 17 },
   espeon: { 10: 621, 9: 105, 8: 11 },
@@ -136,6 +141,7 @@ export const DANE: Dane = {
   import: IMPORT,
   ceny: CENY,
   cenyBezGradingu: CENY_BEZ_GRADINGU,
+  obrazki: OBRAZKI,
   populacja: POPULACJA,
   dataPopulacji: '2026-12-06',
   karty: KARTY,

@@ -9,7 +9,16 @@
       <div class="karty">
         @for (kol of kolumny(); track kol.pokemon) {
           <div>
-            <h3 class="karty__naglowek pokemon" [class]="'pokemon--' + kol.pokemon">
+            <h3 class="karty__naglowek" [class]="'pokemon--' + kol.pokemon">
+              <span class="karta-obraz karta-obraz--mini"
+                ><img
+                  [src]="store.dane.obrazki[kol.pokemon]"
+                  alt=""
+                  width="868"
+                  height="1212"
+                  loading="lazy"
+                  referrerpolicy="no-referrer"
+              /></span>
               {{ nazwa[kol.pokemon] }}
             </h3>
             @for (k of kol.karty; track k.id; let i = $index) {

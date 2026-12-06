@@ -163,3 +163,59 @@ a {
     box-shadow: var(--ring), var(--glow-accent);
   }
 }
+
+.galeria {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+  gap: var(--space-5);
+}
+
+.galeria__karta {
+  display: grid;
+  grid-template-columns: 9.5rem 1fr;
+  align-items: center;
+  gap: var(--space-5);
+  margin: 0;
+
+  figcaption {
+    display: grid;
+    gap: var(--space-1);
+  }
+
+  dl {
+    display: grid;
+    gap: var(--space-1);
+    margin: var(--space-3) 0 0;
+
+    div {
+      display: flex;
+      justify-content: space-between;
+      gap: var(--space-3);
+      padding-bottom: var(--space-1);
+      border-bottom: 1px solid var(--border);
+      font-size: var(--text-sm);
+    }
+
+    dt {
+      color: var(--text-muted);
+    }
+
+    dd {
+      margin: 0;
+      font-weight: 650;
+    }
+  }
+}
+
+.galeria__nazwa {
+  font-size: var(--text-lg);
+  font-weight: 750;
+  text-shadow: 0 0 18px currentColor;
+}
+
+@media (max-width: 480px) {
+  .galeria__karta {
+    grid-template-columns: 7rem 1fr;
+    gap: var(--space-4);
+  }
+}

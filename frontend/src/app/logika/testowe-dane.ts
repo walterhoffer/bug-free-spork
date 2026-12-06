@@ -16,6 +16,7 @@ export function testoweDane(zmiany: Partial<Dane> = {}): Dane {
       espeon: { 10: zl(800), 9: zl(300), 8: zl(200) },
     },
     cenyBezGradingu: { umbreon: zl(300), espeon: zl(100) },
+    obrazki: { umbreon: 'umbreon.jpg', espeon: 'espeon.jpg' },
     populacja: {
       umbreon: { 10: 1246, 9: 139, 8: 17 },
       espeon: { 10: 621, 9: 105, 8: 11 },

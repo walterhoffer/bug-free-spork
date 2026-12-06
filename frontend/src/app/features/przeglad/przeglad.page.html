@@ -50,6 +50,45 @@
     </dl>
   </section>
 
+  <section class="panel galeria" aria-label="Karty do gradingu">
+    @for (g of galeria(); track g.pokemon; let i = $index) {
+      <figure class="galeria__karta">
+        <span
+          class="karta-obraz"
+          [class]="'karta-obraz--' + g.pokemon"
+          [style.--obrot]="i === 0 ? '8deg' : '-8deg'"
+        >
+          <img
+            [src]="g.obrazek"
+            [alt]="g.nazwa + ' ' + g.numer"
+            width="868"
+            height="1212"
+            loading="lazy"
+            referrerpolicy="no-referrer"
+          />
+        </span>
+        <figcaption>
+          <span class="galeria__nazwa" [class]="'pokemon--' + g.pokemon">{{ g.nazwa }}</span>
+          <span class="drobne">{{ g.numer }} · SAR · {{ g.sztuk }} szt. w boxach</span>
+          <dl>
+            <div>
+              <dt>PSA 10</dt>
+              <dd class="liczba">{{ g.cena10 | pln }}</dd>
+            </div>
+            <div>
+              <dt>Bez gradingu</dt>
+              <dd class="liczba">{{ g.cenaRaw | pln }}</dd>
+            </div>
+            <div>
+              <dt>Szansa na 10</dt>
+              <dd class="liczba">{{ g.szansa10 | procent }}</dd>
+            </div>
+          </dl>
+        </figcaption>
+      </figure>
+    }
+  </section>
+
   <div class="kafle">
     <div class="kafel kafel--zakup">
       <span class="kafel__etykieta">Wkład</span>

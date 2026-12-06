@@ -90,6 +90,8 @@ export interface Dane {
   import: ImportCelny;
   ceny: Ceny;
   cenyBezGradingu: Record<Pokemon, Kwota>;
+  /** Adres obrazka karty (oficjalna baza pokemon-card.com, nie trzymamy plików w repo). */
+  obrazki: Record<Pokemon, string>;
   populacja: Populacja;
   dataPopulacji: string;
   karty: Karta[];

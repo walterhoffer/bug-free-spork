@@ -1,6 +1,9 @@
 import { Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { POKEMONY } from '../../data/typy';
 import { InwestycjaStore } from '../../inwestycja.store';
+import { naPln } from '../../logika/pieniadze';
+import { NAZWA_POKEMONA } from '../../ui/etykiety';
 import { wolneOdPitOd } from '../../logika/podatek';
 import { FORMAT_PIPES } from '../../ui/format.pipes';
 
@@ -16,6 +19,23 @@ export class PrzegladPage {
   protected readonly store = inject(InwestycjaStore);
   protected readonly a = this.store.analiza;
   protected readonly liczbaKart = this.store.dane.karty.length;
+
+  protected readonly galeria = computed(() => {
+    const { dane } = this.store;
+    return POKEMONY.map((p) => {
+      const karty = dane.karty.filter((k) => k.pokemon === p);
+      return {
+        pokemon: p,
+        nazwa: NAZWA_POKEMONA[p],
+        numer: karty[0]?.numer ?? '',
+        sztuk: karty.length,
+        obrazek: dane.obrazki[p],
+        cena10: naPln(dane.ceny[p][10], dane.kursy),
+        cenaRaw: naPln(dane.cenyBezGradingu[p], dane.kursy),
+        szansa10: this.store.szanse()[p][10],
+      };
+    });
+  });
 
   /** Zysk jako ułamek wkładu (ROI). */
   protected roi(zysk: number): number {
