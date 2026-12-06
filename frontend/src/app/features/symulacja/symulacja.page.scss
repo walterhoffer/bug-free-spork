@@ -1,0 +1,137 @@
+.suwaki {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: var(--space-4) var(--space-6);
+  margin-bottom: var(--space-5);
+}
+
+.suwak {
+  display: grid;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+
+  input {
+    width: 100%;
+    accent-color: var(--accent);
+  }
+}
+
+.suwak__opis {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.kafel--wklad {
+  --kafel-kolor: var(--accent);
+}
+
+.kafel--slab {
+  --kafel-kolor: var(--chart-2);
+}
+
+.kafel--zysk {
+  --kafel-kolor: var(--success);
+}
+
+.kafel--ryzyko {
+  --kafel-kolor: var(--warning);
+}
+
+.porownanie {
+  tr.wybrany td {
+    background: var(--accent-soft);
+  }
+
+  td:first-child {
+    white-space: nowrap;
+  }
+
+  .plakietka {
+    margin-left: var(--space-2);
+  }
+}
+
+.porownanie__wybierz {
+  padding: 0;
+  font: inherit;
+  font-weight: 600;
+  color: var(--text);
+  background: none;
+  border: 0;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+}
+
+.porownanie tbody tr {
+  cursor: pointer;
+}
+
+.porownanie tbody tr:hover td {
+  background: var(--surface-muted);
+}
+
+.porownanie__slab {
+  width: 30%;
+}
+
+.porownanie__komorka {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+
+  .liczba {
+    min-width: 4.5rem;
+    text-align: right;
+  }
+}
+
+.porownanie__pasek {
+  flex: 1;
+  height: 0.5rem;
+  overflow: hidden;
+  background: var(--surface-muted);
+  border-radius: 999px;
+
+  > span {
+    display: block;
+    height: 100%;
+    background: var(--chart-2);
+    border-radius: 999px;
+    transition: width 0.3s var(--ease);
+  }
+}
+
+// Na telefonie po dwa kafle w rzędzie.
+.kafle {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr));
+}
+
+@media (max-width: 600px) {
+  .kafel {
+    padding: var(--space-3) var(--space-3) var(--space-3) calc(var(--space-3) + 2px);
+  }
+
+  .kafel__wartosc {
+    font-size: var(--text-lg);
+  }
+
+  .kol-szersza,
+  .porownanie .plakietka,
+  .porownanie__pasek {
+    display: none;
+  }
+
+  .porownanie__slab {
+    width: auto;
+  }
+}
+
+.uwaga {
+  margin-top: var(--space-4);
+}

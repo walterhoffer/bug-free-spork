@@ -30,8 +30,13 @@
         routerLinkActive="active"
         [routerLinkActiveOptions]="{ exact: true }"
         ariaCurrentWhenActive="page"
-        >{{ z.nazwa }}</a
       >
+        @if (z.krotko) {
+          <span class="pelna">{{ z.nazwa }}</span><span class="krotka">{{ z.krotko }}</span>
+        } @else {
+          {{ z.nazwa }}
+        }
+      </a>
     }
   </nav>
 </div>

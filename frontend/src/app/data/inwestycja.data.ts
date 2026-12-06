@@ -15,6 +15,7 @@
  *    Sprzedana? status: 'sprzedana' i sprzedanaZa: eur(…) (cena brutto, przed prowizją).
  *    Scenariusze i szanse same zawężą się do kart, których ocena jest jeszcze nieznana.
  *  - Sprzedany otwarty zestaw: dopisz cenę do RESZTA_BOXOW.sprzedane.
+ *  - SYMULACJA to założenia zakładki Symulacja (ten sam zakup przy innej liczbie boxów).
  */
 import { eur, jpy, szac, usd, zl } from '../logika/pieniadze';
 import { Dane } from './typy';
@@ -26,6 +27,11 @@ const KURSY: Dane['kursy'] = {
   // zasilenie konta wychodzi 0,026561 zł/¥. Wcześniejsze 2,40 zł/100 ¥ z rozmowy było nieaktualne.
   JPY: 0.026561,
 };
+
+// Stawki wspólne dla kosztów i symulacji.
+const ODPRAWA = szac(zl(30));
+const PSA_ZA_KARTE = eur(34.99, 'Cennik PSA Frankfurt');
+const WYSYLKA_PSA = szac(zl(110));
 
 const KOSZTY: Dane['koszty'] = [
   // Płatność w ZenMarket: 37 500 ¥ = 1045,84 zł. Pięć pozycji poniżej sumuje się do tej kwoty.
@@ -85,7 +91,7 @@ const KOSZTY: Dane['koszty'] = [
     id: 'odprawa',
     etap: 'import',
     nazwa: 'Obsługa odprawy celnej',
-    kwota: szac(zl(30)),
+    kwota: ODPRAWA,
     status: 'szacunek',
     notatka: 'Rezerwa: dokładna opłata przewoźnika niepotwierdzona.',
   },
@@ -93,7 +99,7 @@ const KOSZTY: Dane['koszty'] = [
     id: 'psa',
     etap: 'grading',
     nazwa: 'PSA Frankfurt, usługa Value',
-    kwota: eur(34.99, 'Cennik PSA Frankfurt'),
+    kwota: PSA_ZA_KARTE,
     ilosc: 6,
     status: 'znane',
     notatka: 'Termin 90–100 dni roboczych.',
@@ -102,7 +108,7 @@ const KOSZTY: Dane['koszty'] = [
     id: 'psa-wysylka',
     etap: 'grading',
     nazwa: 'Wysyłka do PSA i z powrotem + materiały',
-    kwota: szac(zl(110)),
+    kwota: WYSYLKA_PSA,
     status: 'szacunek',
     notatka: 'Koszt zwrotu PSA pokaże przy składaniu zgłoszenia.',
   },
@@ -134,8 +140,10 @@ const CENY_BEZ_GRADINGU: Dane['cenyBezGradingu'] = {
 };
 
 const OBRAZKI: Dane['obrazki'] = {
-  umbreon: 'https://www.pokemon-card.com/assets/images/card_images/large/MF/050594_P_BURAKKIIEKKUSU.jpg',
-  espeon: 'https://www.pokemon-card.com/assets/images/card_images/large/MF/050593_P_EFUIIEKKUSU.jpg',
+  umbreon:
+    'https://www.pokemon-card.com/assets/images/card_images/large/MF/050594_P_BURAKKIIEKKUSU.jpg',
+  espeon:
+    'https://www.pokemon-card.com/assets/images/card_images/large/MF/050593_P_EFUIIEKKUSU.jpg',
 };
 
 const POPULACJA: Dane['populacja'] = {
@@ -165,6 +173,23 @@ const USTAWIENIA: Dane['ustawienia'] = {
   dataZakupu: '2026-12-06',
 };
 
+const SYMULACJA: Dane['symulacja'] = {
+  cenaBoxu: szac(jpy(11700, 'ok. tyle kosztowały 3 kupione boxy')),
+  prowizjaNaBox: szac(jpy(840, '2 510 ¥ prowizji za 3 boxy')),
+  zasilenieProc: 5,
+  // 3 boxy + karton to paczka 2,5–3 kg, stąd ok. 0,75 kg na box.
+  wagaBoxuKg: 0.75,
+  wagaOpakowaniaKg: 0.5,
+  // Dopasowane do stawek EMS z KOSZTY: 2,5 kg = 7 750 ¥, 3 kg = 8 800 ¥.
+  emsStala: szac(jpy(2500, 'Japan Post EMS, Europa, przybliżenie liniowe')),
+  emsZaKg: szac(jpy(2100, 'Japan Post EMS, Europa, przybliżenie liniowe')),
+  odprawa: ODPRAWA,
+  progCla: eur(150, 'zwolnienie z cła dla przesyłek do 150 €'),
+  gradingZaKarte: PSA_ZA_KARTE,
+  wysylkaPsa: WYSYLKA_PSA,
+  maxBoxow: 20,
+};
+
 export const DANE: Dane = {
   kursy: KURSY,
   koszty: KOSZTY,
@@ -177,4 +202,5 @@ export const DANE: Dane = {
   karty: KARTY,
   resztaBoxow: RESZTA_BOXOW,
   ustawienia: USTAWIENIA,
+  symulacja: SYMULACJA,
 };

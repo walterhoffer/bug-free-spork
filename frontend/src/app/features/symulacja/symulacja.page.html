@@ -1,0 +1,198 @@
+<div class="strona">
+  <section class="panel">
+    <h2>A gdyby kupić więcej?</h2>
+    <p class="panel__opis">
+      Ten sam zakup w innej skali: ZenMarket, jedna paczka EMS, odprawa i jedno zgłoszenie do PSA. Z
+      każdego boxa idą do gradingu 2 karty. Zysk to średnia ze wszystkich możliwych ocen.
+    </p>
+
+    <div class="suwaki">
+      <label class="suwak">
+        <span class="suwak__opis">
+          Liczba boxów
+          <strong class="liczba">{{ boxow(boxy()) }} · {{ wynik().karty }} slabów</strong>
+        </span>
+        <input
+          type="range"
+          min="1"
+          [max]="zal.maxBoxow"
+          step="1"
+          [value]="boxy()"
+          (input)="ustawBoxy($event)"
+        />
+      </label>
+      <label class="suwak">
+        <span class="suwak__opis">
+          Spadek cen slabów
+          <strong class="liczba">{{ store.spadekCen() }}%</strong>
+        </span>
+        <input
+          type="range"
+          min="0"
+          max="40"
+          step="5"
+          [value]="store.spadekCen()"
+          (input)="spadek($event)"
+        />
+      </label>
+    </div>
+
+    <div class="kafle">
+      <div class="kafel kafel--wklad">
+        <span class="kafel__etykieta">Wkład</span>
+        <span class="kafel__wartosc">{{ wynik().razem | pln }}</span>
+        <p class="kafel__opis">wszystko do momentu sprzedaży</p>
+      </div>
+      <div class="kafel kafel--slab">
+        <span class="kafel__etykieta">Koszt jednego slaba</span>
+        <span class="kafel__wartosc">{{ wynik().kosztNaSlab | pln }}</span>
+        <p class="kafel__opis">wkład / {{ wynik().karty }} kart</p>
+      </div>
+      <div class="kafel kafel--zysk">
+        <span class="kafel__etykieta">Średni zysk</span>
+        <span
+          class="kafel__wartosc"
+          [class.dodatni]="wynik().zyskOczekiwany >= 0"
+          [class.ujemny]="wynik().zyskOczekiwany < 0"
+        >
+          {{ wynik().zyskOczekiwany | pln: 0 : true }}
+        </span>
+        <p class="kafel__opis">{{ wynik().roi | procent }} zwrotu z wkładu</p>
+      </div>
+      <div class="kafel kafel--ryzyko">
+        <span class="kafel__etykieta">Szansa na stratę</span>
+        <span class="kafel__wartosc">{{ wynik().szansaNaStrate | procent }}</span>
+        <p class="kafel__opis">
+          w 5% najgorszych przypadków zysk poniżej {{ wynik().pesymistyczny | pln: 0 : true }}
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>Porównanie</h2>
+    <p class="panel__opis">
+      Część kosztów jest stała (podstawa EMS, odprawa, wysyłka do PSA), więc im więcej boxów, tym
+      taniej wychodzi jeden slab. Kliknij wiersz, żeby zobaczyć szczegóły.
+    </p>
+    <div class="tabela-scroll">
+      <table class="tabela porownanie">
+        <thead>
+          <tr>
+            <th>Boxy</th>
+            <th class="num kol-szersza">Wkład</th>
+            <th class="porownanie__slab">Koszt slaba</th>
+            <th class="num">Średni zysk</th>
+            <th class="num kol-szersza">Zwrot</th>
+            <th class="num kol-szersza">Szansa na stratę</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (w of porownanie(); track w.boxy) {
+            <tr [class.wybrany]="w.boxy === boxy()" (click)="boxy.set(w.boxy)">
+              <td>
+                <button
+                  type="button"
+                  class="porownanie__wybierz"
+                  [attr.aria-pressed]="w.boxy === boxy()"
+                >
+                  {{ boxow(w.boxy) }}
+                </button>
+                @if (w.boxy === twojeBoxy) {
+                  <span class="plakietka plakietka--zaplacone">Twój zakup</span>
+                }
+              </td>
+              <td class="num kol-szersza">{{ w.razem | pln }}</td>
+              <td class="porownanie__slab">
+                <div class="porownanie__komorka">
+                  <span class="porownanie__pasek" aria-hidden="true">
+                    <span [style.width.%]="w.pasek"></span>
+                  </span>
+                  <span class="liczba">{{ w.kosztNaSlab | pln }}</span>
+                </div>
+              </td>
+              <td
+                class="num"
+                [class.dodatni]="w.zyskOczekiwany >= 0"
+                [class.ujemny]="w.zyskOczekiwany < 0"
+              >
+                {{ w.zyskOczekiwany | pln: 0 : true }}
+              </td>
+              <td class="num kol-szersza">{{ w.roi | procent }}</td>
+              <td class="num kol-szersza">{{ w.szansaNaStrate | procent }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <div class="siatka-2">
+    <section class="panel">
+      <h2>Koszty: {{ boxow(boxy()) }}</h2>
+      <p class="panel__opis">Wszystko w złotówkach, po kursach z zakładki „Ceny i karty”.</p>
+      <table class="tabela">
+        <tbody>
+          @for (p of wynik().pozycje; track p.nazwa) {
+            <tr>
+              <td>
+                {{ p.nazwa }}
+                @if (p.opis) {
+                  <div class="drobne">{{ p.opis }}</div>
+                }
+              </td>
+              <td class="num">{{ p.pln | pln: 2 }}</td>
+            </tr>
+          }
+          <tr class="suma">
+            <td>Razem</td>
+            <td class="num">{{ wynik().razem | pln: 2 }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="panel">
+      <h2>Założenia</h2>
+      <p class="panel__opis">Z pliku danych, sekcja SYMULACJA. Wszystkie do poprawienia.</p>
+      <table class="tabela">
+        <tbody>
+          <tr>
+            <td>Cena boxa</td>
+            <td class="num">{{ zal.cenaBoxu | kwota }}</td>
+          </tr>
+          <tr>
+            <td>Prowizja ZenMarket na box</td>
+            <td class="num">{{ zal.prowizjaNaBox | kwota }}</td>
+          </tr>
+          <tr>
+            <td>
+              Waga paczki
+              <div class="drobne">zaokrąglana w górę do 0,5 kg</div>
+            </td>
+            <td class="num">
+              {{ zal.wagaBoxuKg | liczba }} kg na box + {{ zal.wagaOpakowaniaKg | liczba }} kg
+            </td>
+          </tr>
+          <tr>
+            <td>EMS</td>
+            <td class="num">{{ zal.emsStala | kwota }} + {{ zal.emsZaKg | kwota }} za kg</td>
+          </tr>
+          <tr>
+            <td>Cło od wartości powyżej</td>
+            <td class="num">{{ zal.progCla | kwota }}</td>
+          </tr>
+          <tr>
+            <td>Otwarty zestaw bez kart</td>
+            <td class="num">{{ store.dane.resztaBoxow.cenaZaZestaw | kwota }}</td>
+          </tr>
+        </tbody>
+      </table>
+      <p class="uwaga">
+        <strong>Uwaga:</strong> ceny slabów są takie same niezależnie od liczby sztuk. Wystawienie
+        kilkudziesięciu slabów tej samej karty naraz może zbić cenę, więc przy dużej liczbie boxów
+        zwiększ spadek cen.
+      </p>
+    </section>
+  </div>
+</div>

@@ -32,6 +32,20 @@ export function testoweDane(zmiany: Partial<Dane> = {}): Dane {
     ],
     resztaBoxow: { sztuk: 3, cenaZaZestaw: zl(100), sprzedane: [] },
     ustawienia: { prowizjaSprzedazy: 5, spadekCen: 20, podatek: 0, dataZakupu: '2026-12-06' },
+    symulacja: {
+      cenaBoxu: zl(300),
+      prowizjaNaBox: zl(20),
+      zasilenieProc: 5,
+      wagaBoxuKg: 0.75,
+      wagaOpakowaniaKg: 0.5,
+      emsStala: zl(50),
+      emsZaKg: zl(40),
+      odprawa: zl(30),
+      progCla: eur(150),
+      gradingZaKarte: eur(25),
+      wysylkaPsa: zl(100),
+      maxBoxow: 20,
+    },
     ...zmiany,
   };
 }

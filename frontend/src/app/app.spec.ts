@@ -18,12 +18,12 @@ describe('App', () => {
     expect(el.querySelector('header h1')?.textContent).toContain('Umbreon & Espeon');
   });
 
-  it('renders four tabs', async () => {
+  it('renders five tabs', async () => {
     const fixture = TestBed.createComponent(App);
     await fixture.whenStable();
     const tabs = [...(fixture.nativeElement as HTMLElement).querySelectorAll('nav a')].map((a) =>
-      a.textContent?.trim(),
+      (a.querySelector('.pelna') ?? a).textContent?.trim(),
     );
-    expect(tabs).toEqual(['Przegląd', 'Koszty', 'Scenariusze', 'Ceny i karty']);
+    expect(tabs).toEqual(['Przegląd', 'Koszty', 'Scenariusze', 'Symulacja', 'Ceny i karty']);
   });
 });

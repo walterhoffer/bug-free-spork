@@ -84,6 +84,33 @@ export interface Ustawienia {
   dataZakupu: string;
 }
 
+/**
+ * Założenia do zakładki Symulacja: ile kosztowałby taki sam zakup przy innej liczbie boxów.
+ * Z każdego boxa idą do PSA dwie karty (Umbreon i Espeon).
+ */
+export interface Symulacja {
+  /** Cena jednego boxa na Mercari, z dostawą do magazynu ZenMarket. */
+  cenaBoxu: Kwota;
+  /** Prowizja ZenMarket liczona na jeden kupiony box. */
+  prowizjaNaBox: Kwota;
+  /** Opłata za zasilenie konta ZenMarket w % od wszystkiego, co płacisz w jenach. */
+  zasilenieProc: number;
+  wagaBoxuKg: number;
+  /** Karton i wypełnienie paczki. */
+  wagaOpakowaniaKg: number;
+  /** EMS = stała + stawka za kg; waga paczki zaokrąglana w górę do 0,5 kg. */
+  emsStala: Kwota;
+  emsZaKg: Kwota;
+  odprawa: Kwota;
+  /** Poniżej tej wartości celnej cło wynosi 0 (VAT jest zawsze). */
+  progCla: Kwota;
+  gradingZaKarte: Kwota;
+  /** Wysyłka do PSA i z powrotem, jedna paczka niezależnie od liczby kart. */
+  wysylkaPsa: Kwota;
+  /** Górna granica suwaka. */
+  maxBoxow: number;
+}
+
 export interface Dane {
   kursy: Kursy;
   koszty: Koszt[];
@@ -97,4 +124,5 @@ export interface Dane {
   karty: Karta[];
   resztaBoxow: ResztaBoxow;
   ustawienia: Ustawienia;
+  symulacja: Symulacja;
 }

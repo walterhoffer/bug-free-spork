@@ -18,6 +18,11 @@ export const routes: Routes = [
     loadComponent: () => import('./features/scenariusze/scenariusze.page').then((m) => m.ScenariuszePage),
   },
   {
+    path: 'symulacja',
+    title: 'Symulacja · Umbreon & Espeon PSA',
+    loadComponent: () => import('./features/symulacja/symulacja.page').then((m) => m.SymulacjaPage),
+  },
+  {
     path: 'ceny',
     title: 'Ceny i karty · Umbreon & Espeon PSA',
     loadComponent: () => import('./features/ceny/ceny.page').then((m) => m.CenyPage),

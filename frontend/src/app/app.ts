@@ -12,6 +12,7 @@ export class App {
     { sciezka: '/', nazwa: 'Przegląd' },
     { sciezka: '/koszty', nazwa: 'Koszty' },
     { sciezka: '/scenariusze', nazwa: 'Scenariusze' },
-    { sciezka: '/ceny', nazwa: 'Ceny i karty' },
+    { sciezka: '/symulacja', nazwa: 'Symulacja' },
+    { sciezka: '/ceny', nazwa: 'Ceny i karty', krotko: 'Ceny' },
   ];
 }
