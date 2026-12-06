@@ -1,0 +1,194 @@
+<div class="strona">
+  <section class="panel">
+    <h2>Łączny wkład</h2>
+    <p class="panel__opis">Zakup, import i grading 6 kart, zanim cokolwiek sprzedasz.</p>
+
+    <p class="razem liczba">{{ store.koszty().razem | pln }}</p>
+
+    <h3 class="podtytul">Na co idą pieniądze</h3>
+    <div class="pasek pasek--duzy" role="img" aria-label="Udział etapów w kosztach">
+      @for (g of grupy(); track g.etap) {
+        <span [class]="'kolor-' + g.etap" [style.width.%]="udzial(g.suma)"></span>
+      }
+    </div>
+    <ul class="legenda">
+      @for (g of grupy(); track g.etap) {
+        <li>
+          <i [class]="'kolor-' + g.etap"></i>
+          {{ nazwaEtapu[g.etap] }}: <strong class="liczba">{{ g.suma | pln }}</strong> ({{
+            udzial(g.suma) / 100 | procent
+          }})
+        </li>
+      }
+    </ul>
+
+    <h3 class="podtytul">Jak pewne są te kwoty</h3>
+    <div class="pasek" role="img" aria-label="Udział kwot zapłaconych, znanych i szacowanych">
+      @for (s of statusy; track s) {
+        <span [class]="'kolor-' + s" [style.width.%]="udzial(store.koszty().wgStatusu[s])"></span>
+      }
+    </div>
+    <ul class="legenda">
+      @for (s of statusy; track s) {
+        <li>
+          <i [class]="'kolor-' + s"></i>
+          {{ statusKosztu[s] }}:
+          <strong class="liczba">{{ store.koszty().wgStatusu[s] | pln }}</strong>
+        </li>
+      }
+    </ul>
+  </section>
+
+  <section class="panel">
+    <h2>Wszystkie pozycje</h2>
+    <p class="panel__opis">
+      Kwoty w oryginalnej walucie przeliczone po kursach z zakładki „Ceny i karty”.
+    </p>
+    <div class="tabela-scroll">
+      <table class="tabela">
+        <thead>
+          <tr>
+            <th>Pozycja</th>
+            <th class="num">Kwota</th>
+            <th class="num">W zł</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (g of grupy(); track g.etap) {
+            <tr class="grupa">
+              <td colspan="2">
+                <i class="kropka" [class]="'kolor-' + g.etap"></i>{{ nazwaEtapu[g.etap] }}
+              </td>
+              <td class="num">{{ g.suma | pln: 2 }}</td>
+              <td></td>
+            </tr>
+            @for (p of g.pozycje; track p.id) {
+              <tr>
+                <td>
+                  {{ p.nazwa }}
+                  @if (p.notatka) {
+                    <div class="drobne">{{ p.notatka }}</div>
+                  }
+                  @if (p.kwota.zrodlo) {
+                    <div class="drobne">Źródło: {{ p.kwota.zrodlo }}</div>
+                  }
+                </td>
+                <td class="num">
+                  @if (p.wyliczone) {
+                    <span class="drobne">wyliczone</span>
+                  } @else {
+                    @if (p.ilosc > 1) {
+                      {{ p.ilosc }} ×
+                    }
+                    {{ p.kwota | kwota }}
+                  }
+                </td>
+                <td class="num">{{ p.pln | pln: 2 }}</td>
+                <td>
+                  <span class="plakietka" [class]="'plakietka--' + p.status">{{
+                    statusKosztu[p.status]
+                  }}</span>
+                </td>
+              </tr>
+            }
+          }
+          <tr class="suma">
+            <td colspan="2">Razem</td>
+            <td class="num">{{ store.koszty().razem | pln: 2 }}</td>
+            <td></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <div class="siatka-2">
+    <section class="panel">
+      <h2>Cło i VAT</h2>
+      <p class="panel__opis">
+        Liczone od wartości celnej: boxy + wysyłka do UE, bez prowizji ZenMarket.
+      </p>
+      <table class="tabela">
+        <tbody>
+          <tr>
+            <td>
+              Wartość celna
+              <div class="drobne">
+                @for (k of dane.import.wartoscCelna; track $index) {
+                  {{ $first ? '' : '+ ' }}{{ k | kwota }} {{ k.zrodlo }}
+                }
+              </div>
+            </td>
+            <td class="num">{{ store.import().podstawaCla | pln: 2 }}</td>
+          </tr>
+          <tr>
+            <td>
+              Cło {{ dane.import.stawkaCla | liczba }}%
+              @if (store.import().cloFaktyczne) {
+                <span class="plakietka plakietka--zaplacone">faktyczne</span>
+              }
+            </td>
+            <td class="num">{{ store.import().clo | pln: 2 }}</td>
+          </tr>
+          <tr>
+            <td>Podstawa VAT (wartość celna + cło)</td>
+            <td class="num">{{ store.import().podstawaVat | pln: 2 }}</td>
+          </tr>
+          <tr>
+            <td>
+              VAT {{ dane.import.stawkaVat | liczba }}%
+              @if (store.import().vatFaktyczny) {
+                <span class="plakietka plakietka--zaplacone">faktyczny</span>
+              }
+            </td>
+            <td class="num">{{ store.import().vat | pln: 2 }}</td>
+          </tr>
+          <tr class="suma">
+            <td>Cło + VAT</td>
+            <td class="num">{{ store.import().clo + store.import().vat | pln: 2 }}</td>
+          </tr>
+        </tbody>
+      </table>
+      <p class="drobne przypis">
+        Jeśli urząd uzna pochodzenie japońskie (umowa UE–Japonia), cło może wynieść 0%.
+      </p>
+    </section>
+
+    <section class="panel">
+      <h2>Odzysk z reszty boxów</h2>
+      <p class="panel__opis">
+        Otwarte zestawy bez Umbreona 044/040 i Espeona 043/040 sprzedane w Polsce.
+      </p>
+      <table class="tabela">
+        <tbody>
+          <tr>
+            <td>
+              {{ dane.resztaBoxow.sztuk }} × {{ dane.resztaBoxow.cenaZaZestaw | kwota }}
+              @if (dane.resztaBoxow.sprzedane.length) {
+                <div class="drobne">sprzedane: {{ dane.resztaBoxow.sprzedane.length }}</div>
+              }
+            </td>
+            <td class="num">{{ store.przychodReszty() | pln: 2 }}</td>
+          </tr>
+          <tr>
+            <td>Prowizja {{ dane.ustawienia.prowizjaSprzedazy }}%</td>
+            <td class="num">−{{ store.przychodReszty() - store.zwrotZReszty() | pln: 2 }}</td>
+          </tr>
+          <tr class="suma">
+            <td>Wraca do kieszeni</td>
+            <td class="num dodatni">{{ store.zwrotZReszty() | pln: 2 }}</td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="kafel kafel--wyroznienie">
+        <span class="kafel__etykieta">Efektywny koszt jednego slaba</span>
+        <span class="kafel__wartosc">{{ store.kosztNaSlab() | pln }}</span>
+        <p class="kafel__opis">
+          ({{ store.koszty().razem | pln }} − {{ store.zwrotZReszty() | pln }}) /
+          {{ dane.karty.length }} slabów
+        </p>
+      </div>
+    </section>
+  </div>
+</div>

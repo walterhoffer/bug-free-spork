@@ -1,13 +1,17 @@
-import { Component, signal } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
+import { Component } from '@angular/core';
+import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 
 @Component({
-  imports: [RouterOutlet],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive],
   selector: 'app-root',
   styleUrl: './app.scss',
   templateUrl: './app.html',
 })
 export class App {
-  protected readonly title = signal('Lista zadań');
-  protected readonly subtitle = signal('Zapisuj, odhaczaj i miej wszystko pod kontrolą.');
+  protected readonly zakladki = [
+    { sciezka: '/', nazwa: 'Przegląd' },
+    { sciezka: '/koszty', nazwa: 'Koszty' },
+    { sciezka: '/scenariusze', nazwa: 'Scenariusze' },
+    { sciezka: '/ceny', nazwa: 'Ceny i karty' },
+  ];
 }

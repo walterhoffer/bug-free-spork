@@ -1,0 +1,193 @@
+<div class="strona">
+  <div class="siatka-2">
+    <section class="panel">
+      <h2>Oceny z PSA</h2>
+      <p class="panel__opis">
+        Wybierz ocenę każdej karty. Karty, które już wróciły z PSA, są zablokowane.
+      </p>
+
+      <div class="karty">
+        @for (kol of kolumny(); track kol.pokemon) {
+          <div>
+            <h3 class="karty__naglowek">{{ nazwa[kol.pokemon] }}</h3>
+            @for (k of kol.karty; track k.id; let i = $index) {
+              <div class="karta">
+                <span class="karta__nazwa">#{{ i + 1 }}</span>
+                <div
+                  class="segment"
+                  role="group"
+                  [attr.aria-label]="nazwa[kol.pokemon] + ' #' + (i + 1)"
+                >
+                  @for (o of oceny; track o) {
+                    <button
+                      type="button"
+                      [class.active]="store.oceny()[k.id] === o"
+                      [attr.aria-pressed]="store.oceny()[k.id] === o"
+                      [disabled]="store.zablokowane().has(k.id)"
+                      (click)="wybierz(k.id, o)"
+                    >
+                      PSA {{ o }}
+                    </button>
+                  }
+                </div>
+              </div>
+            }
+          </div>
+        }
+      </div>
+
+      <div class="ustawienia">
+        @for (u of ustawienia; track u.id) {
+          <button type="button" class="przycisk" (click)="store.zastosuj(u.id)">
+            {{ u.nazwa }}
+          </button>
+        }
+      </div>
+
+      <label class="suwak">
+        <span class="suwak__opis">
+          Spadek cen slabów do czasu sprzedaży
+          <strong class="liczba">{{ store.spadekCen() }}%</strong>
+        </span>
+        <input
+          type="range"
+          min="0"
+          max="40"
+          step="5"
+          [value]="store.spadekCen()"
+          (input)="spadek($event)"
+        />
+      </label>
+      <p class="drobne">
+        Ceny w tabeli to najtańsze oferty, a nie transakcje. Do czasu powrotu kart z PSA (90–100 dni
+        roboczych) ceny mogą spaść.
+      </p>
+    </section>
+
+    <section class="panel wynik">
+      <h2>Wynik tego scenariusza</h2>
+      <p class="panel__opis">
+        {{ liczebnosc().n10 }} × PSA 10, {{ liczebnosc().n9 }} × PSA 9, {{ liczebnosc().n8 }} × PSA
+        8. Szansa na taki układ: <strong>{{ szansaTegoWyniku() | procent }}</strong>
+      </p>
+
+      <p
+        class="wynik__zysk liczba"
+        [class.dodatni]="store.scenariusz().zysk >= 0"
+        [class.ujemny]="store.scenariusz().zysk < 0"
+      >
+        {{ store.scenariusz().zysk | pln: 0 : true }}
+      </p>
+
+      <table class="tabela">
+        <tbody>
+          <tr>
+            <td>Sprzedaż 6 slabów</td>
+            <td class="num">{{ store.scenariusz().slaby | pln }}</td>
+          </tr>
+          <tr>
+            <td>Sprzedaż reszty boxów</td>
+            <td class="num">{{ store.scenariusz().reszta | pln }}</td>
+          </tr>
+          <tr>
+            <td>Prowizja {{ store.dane.ustawienia.prowizjaSprzedazy }}%</td>
+            <td class="num">−{{ store.scenariusz().prowizja | pln }}</td>
+          </tr>
+          <tr>
+            <td>Wkład</td>
+            <td class="num">−{{ store.scenariusz().koszty | pln }}</td>
+          </tr>
+          @if (store.dane.ustawienia.podatek > 0) {
+            <tr>
+              <td>Podatek {{ store.dane.ustawienia.podatek }}%</td>
+              <td class="num">−{{ store.scenariusz().podatek | pln }}</td>
+            </tr>
+          }
+          <tr class="suma">
+            <td>Zysk</td>
+            <td class="num">{{ store.scenariusz().zysk | pln: 0 : true }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+  </div>
+
+  <section class="panel">
+    <h2>Szansa, że zarobisz co najmniej…</h2>
+    <p class="panel__opis">Wszystkie możliwe oceny, przy spadku cen o {{ store.spadekCen() }}%.</p>
+    <ul class="progi">
+      @for (p of progi(); track p.prog) {
+        <li>
+          <span class="progi__kwota liczba">{{ p.prog | pln }}</span>
+          <span class="pasek"><span class="kolor-znane" [style.width.%]="p.p * 100"></span></span>
+          <span class="progi__p liczba">{{ p.p | procent }}</span>
+        </li>
+      }
+    </ul>
+  </section>
+
+  <section class="panel">
+    <h2>Wszystkie wyniki</h2>
+    <p class="panel__opis">
+      Ile kart dostanie daną ocenę, z jaką szansą i ile wtedy zarobisz. Zakres zysku zależy od tego,
+      który Pokémon dostanie niższą ocenę.
+    </p>
+    <div class="tabela-scroll">
+      <table class="tabela">
+        <thead>
+          <tr>
+            <th class="num">PSA 10</th>
+            <th class="num">PSA 9</th>
+            <th class="num">PSA 8</th>
+            <th>Szansa</th>
+            <th class="num">Zysk (średnio)</th>
+            <th class="num">Zakres</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (w of wiersze(); track w.n10 + '-' + w.n9 + '-' + w.n8) {
+            <tr
+              [class.biezacy]="
+                w.n10 === liczebnosc().n10 && w.n9 === liczebnosc().n9 && w.n8 === liczebnosc().n8
+              "
+            >
+              <td class="num">{{ w.n10 }}</td>
+              <td class="num">{{ w.n9 }}</td>
+              <td class="num">{{ w.n8 }}</td>
+              <td class="szansa">
+                <span class="pasek"
+                  ><span class="kolor-znane" [style.width.%]="(w.p / maxSzansa()) * 100"></span
+                ></span>
+                <span class="liczba">{{ w.p | procent }}</span>
+              </td>
+              <td class="num" [class.dodatni]="w.zyskSredni >= 0" [class.ujemny]="w.zyskSredni < 0">
+                {{ w.zyskSredni | pln: 0 : true }}
+              </td>
+              <td class="num drobne">
+                @if (w.zyskMax - w.zyskMin >= 1) {
+                  {{ w.zyskMin | pln }} – {{ w.zyskMax | pln }}
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    @if (ukryte() > 0 || pokazRzadkie()) {
+      <button type="button" class="przycisk rozwin" (click)="pokazRzadkie.set(!pokazRzadkie())">
+        {{
+          pokazRzadkie()
+            ? 'Ukryj rzadkie wyniki'
+            : 'Pokaż jeszcze ' + ukryte() + ' rzadkich wyników (< 0,1%)'
+        }}
+      </button>
+    }
+  </section>
+
+  <p class="uwaga">
+    <strong>Skąd te szanse:</strong> z raportu populacji PSA ({{ store.dane.dataPopulacji }}),
+    osobno dla Umbreona i Espeona, przy założeniu, że oceny są niezależne. Do PSA trafiają karty
+    wcześniej wyselekcjonowane przez właścicieli, więc dla kart prosto z boxa szansa na PSA 10 może
+    być niższa.
+  </p>
+</div>
