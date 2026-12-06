@@ -7,8 +7,8 @@ export interface ZakupTowaru {
   wartosc: number;
   /** Waga paczki w kg. Brak: szacunek z wartości, jak dla boxów z symulacji. */
   wagaKg?: number;
-  /** Zgłaszasz towar na lotnisku niezależnie od limitu (np. bo jest na sprzedaż). */
-  zawszeZglaszaj?: boolean;
+  /** Dolicz cło i VAT przy zakupie osobiście (domyślnie nie: przywozisz towar w bagażu). */
+  doliczCloIVat?: boolean;
   /** Bilet i inne koszty wyjazdu, odejmowane od oszczędności. */
   kosztPodrozy?: number;
 }
@@ -52,13 +52,12 @@ export function szacowanaWaga(dane: Dane, wartosc: number): number {
 
 /**
  * Ten sam towar kupiony przez ZenMarket (prowizja, zasilenie konta, EMS, odprawa, cło, VAT)
- * albo osobiście w Japonii i przywieziony w bagażu (cło i VAT tylko powyżej limitu albo gdy
- * zgłaszasz towar sam).
+ * albo osobiście w Japonii i przywieziony w bagażu (bez cła i VAT, chyba że je doliczysz).
  */
 export function porownajZakup(dane: Dane, zakup: ZakupTowaru): PorownanieZakupu {
   const s = dane.symulacja;
   const pln = (k: Parameters<typeof naPln>[0]) => naPln(k, dane.kursy);
-  const { wartosc, zawszeZglaszaj = false, kosztPodrozy = 0 } = zakup;
+  const { wartosc, doliczCloIVat = false, kosztPodrozy = 0 } = zakup;
   const { stawkaCla, stawkaVat } = dane.import;
   const procCla = stawkaCla.toLocaleString('pl-PL');
 
@@ -94,19 +93,18 @@ export function porownajZakup(dane: Dane, zakup: ZakupTowaru): PorownanieZakupu 
     { nazwa: `VAT importowy ${stawkaVat}%`, pln: vat, opis: 'od towaru z wysyłką i cłem' },
   ]);
 
-  // Osobiście: w limicie bez opłat; powyżej (albo gdy zgłaszasz) cło i VAT od wartości towaru.
-  const zglaszasz = zawszeZglaszaj || wartosc > pln(s.limitBagazu);
-  const cloOsobiscie = zglaszasz ? (wartosc * stawkaCla) / 100 : 0;
-  const vatOsobiscie = zglaszasz ? ((wartosc + cloOsobiscie) * stawkaVat) / 100 : 0;
-  const opisZgloszenia = zglaszasz
-    ? zawszeZglaszaj
-      ? 'zgłaszasz towar na lotnisku'
-      : 'powyżej limitu w bagażu, od całej wartości'
-    : 'w limicie bagażu podróżnego';
-  const osobiscie = wariant(wartosc, [
-    { nazwa: `Cło ${procCla}%`, pln: cloOsobiscie, opis: opisZgloszenia },
-    { nazwa: `VAT ${stawkaVat}%`, pln: vatOsobiscie, opis: opisZgloszenia },
-  ]);
+  // Osobiście: tylko towar. Cło i VAT od wartości towaru wyłącznie, gdy je doliczysz.
+  const cloOsobiscie = doliczCloIVat ? (wartosc * stawkaCla) / 100 : 0;
+  const vatOsobiscie = doliczCloIVat ? ((wartosc + cloOsobiscie) * stawkaVat) / 100 : 0;
+  const osobiscie = wariant(
+    wartosc,
+    doliczCloIVat
+      ? [
+          { nazwa: `Cło ${procCla}%`, pln: cloOsobiscie, opis: 'od wartości towaru' },
+          { nazwa: `VAT ${stawkaVat}%`, pln: vatOsobiscie, opis: 'od towaru z cłem' },
+        ]
+      : [],
+  );
 
   const oszczednosc = zenmarket.razem - osobiscie.razem;
   return {
@@ -126,8 +124,7 @@ const MAX_PROGU = 200_000;
 
 /**
  * Wartość towaru (co 50 zł), od której oszczędność już zawsze pokrywa koszt podróży.
- * Szukamy liniowo, bo oszczędność skacze na progach: waga EMS, a zwłaszcza limit bagażu,
- * za którym nagle dochodzą cło i VAT.
+ * Szukamy liniowo, bo oszczędność skacze na progach (waga EMS, próg cła).
  */
 function progPodrozy(dane: Dane, zakup: ZakupTowaru, kosztPodrozy: number): number | null {
   let ostatniePonizej = 0;

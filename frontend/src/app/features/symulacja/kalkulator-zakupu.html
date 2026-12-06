@@ -51,8 +51,8 @@
   </div>
 
   <label class="zgloszenie">
-    <input type="checkbox" [checked]="zglaszaj()" (change)="ustawZgloszenie($event)" />
-    Zgłaszam towar na lotnisku i płacę cło i VAT, nawet w limicie (np. bo kupuję na sprzedaż)
+    <input type="checkbox" [checked]="doliczCloIVat()" (change)="ustawCloIVat($event)" />
+    Dolicz cło i VAT przy zakupie osobiście
   </label>
 
   <div class="wynik">
@@ -127,9 +127,9 @@
   </div>
 
   <p class="drobne przypis">
-    Bez cła i VAT możesz przywieźć w bagażu towar do {{ zal.limitBagazu | kwota }} na osobę (podróż
-    samolotem), ale tylko na własny użytek. Powyżej limitu cło i VAT liczę od całej wartości towaru.
-    Prowizję ZenMarket liczę w tej samej proporcji do ceny co przy boxach; waga bez podania jest
-    szacowana jak dla boxów.
+    Osobiście liczę tylko cenę towaru przywiezionego w bagażu. Prowizję ZenMarket liczę w tej samej
+    proporcji do ceny co przy boxach; waga bez podania jest szacowana jak dla boxów. Limit bagażu
+    bez cła to {{ zal.limitBagazu | kwota }}; przy kontroli niezgłoszonej nadwyżki celnik nalicza
+    cło i VAT plus karę.
   </p>
 </section>

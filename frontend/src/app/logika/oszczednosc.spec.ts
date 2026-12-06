@@ -17,19 +17,20 @@ describe('porównanie zakupu: ZenMarket vs osobiście', () => {
     expect(z.razem).toBeCloseTo(900 + z.dodatkowe);
   });
 
-  it('osobiście w limicie bagażu płacisz tylko za towar', () => {
-    const p = porownajZakup(testoweDane(), { wartosc: 900 });
-    expect(p.osobiscie.razem).toBe(900);
-    expect(p.oszczednosc).toBeCloseTo(p.zenmarket.dodatkowe);
+  it('osobiście płacisz tylko za towar, bez cła i VAT', () => {
+    for (const wartosc of [900, 5000]) {
+      const p = porownajZakup(testoweDane(), { wartosc });
+      expect(p.osobiscie.razem).toBe(wartosc);
+      expect(p.osobiscie.pozycje).toHaveLength(1);
+      expect(p.oszczednosc).toBeCloseTo(p.zenmarket.dodatkowe);
+    }
   });
 
-  it('powyżej limitu albo przy zgłoszeniu osobiście płacisz cło i VAT od towaru', () => {
-    const ponad = porownajZakup(testoweDane(), { wartosc: 2000 });
-    expect(ponad.osobiscie.razem).toBeCloseTo(2000 * 1.1 * 1.2);
-    const zgloszone = porownajZakup(testoweDane(), { wartosc: 900, zawszeZglaszaj: true });
-    expect(zgloszone.osobiscie.razem).toBeCloseTo(900 * 1.1 * 1.2);
+  it('cło i VAT osobiście tylko po zaznaczeniu', () => {
+    const p = porownajZakup(testoweDane(), { wartosc: 2000, doliczCloIVat: true });
+    expect(p.osobiscie.razem).toBeCloseTo(2000 * 1.1 * 1.2);
     // Nawet wtedy osobiście jest taniej: odpada prowizja, EMS i VAT od wysyłki.
-    expect(ponad.oszczednosc).toBeGreaterThan(0);
+    expect(p.oszczednosc).toBeGreaterThan(0);
   });
 
   it('waga bez podania jest szacowana z wartości', () => {

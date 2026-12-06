@@ -18,13 +18,13 @@ export class KalkulatorZakupu {
   /** null: waga szacowana z wartości towaru. */
   protected readonly waga = signal<number | null>(null);
   protected readonly kosztPodrozy = signal(0);
-  protected readonly zglaszaj = signal(false);
+  protected readonly doliczCloIVat = signal(false);
 
   protected readonly wynik = computed(() =>
     porownajZakup(this.store.dane, {
       wartosc: this.wartosc(),
       wagaKg: this.waga() ?? undefined,
-      zawszeZglaszaj: this.zglaszaj(),
+      doliczCloIVat: this.doliczCloIVat(),
       kosztPodrozy: this.kosztPodrozy(),
     }),
   );
@@ -48,7 +48,7 @@ export class KalkulatorZakupu {
     this.kosztPodrozy.set(this.liczba(e) ?? 0);
   }
 
-  protected ustawZgloszenie(e: Event): void {
-    this.zglaszaj.set((e.target as HTMLInputElement).checked);
+  protected ustawCloIVat(e: Event): void {
+    this.doliczCloIVat.set((e.target as HTMLInputElement).checked);
   }
 }
