@@ -10,7 +10,9 @@
           <tr>
             <th>Ocena</th>
             @for (p of pokemony; track p) {
-              <th class="num">{{ nazwa[p] }}</th>
+              <th class="num">
+                <span class="pokemon" [class]="'pokemon--' + p">{{ nazwa[p] }}</span>
+              </th>
             }
           </tr>
         </thead>
@@ -61,7 +63,9 @@
           <tr>
             <th>Ocena</th>
             @for (p of pokemony; track p) {
-              <th class="num">{{ nazwa[p] }}</th>
+              <th class="num">
+                <span class="pokemon" [class]="'pokemon--' + p">{{ nazwa[p] }}</span>
+              </th>
             }
           </tr>
         </thead>
@@ -130,7 +134,9 @@
           @for (k of karty(); track k.id) {
             <tr>
               <td>
-                {{ nazwa[k.pokemon] }} #{{ k.nr }}
+                <span class="pokemon" [class]="'pokemon--' + k.pokemon"
+                  >{{ nazwa[k.pokemon] }} #{{ k.nr }}</span
+                >
                 <div class="drobne">{{ k.numer }}</div>
               </td>
               <td>

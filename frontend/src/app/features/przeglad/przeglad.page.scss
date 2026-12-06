@@ -9,6 +9,13 @@ a {
 }
 
 .hero {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(30rem 16rem at 0% 0%, rgb(139 124 246 / 0.22), transparent 70%),
+    radial-gradient(24rem 14rem at 100% 100%, rgb(250 204 21 / 0.08), transparent 70%),
+    linear-gradient(180deg, var(--surface-raised), var(--surface));
+  border-color: rgb(139 124 246 / 0.3);
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
   gap: var(--space-5);
@@ -21,6 +28,10 @@ a {
   font-weight: 750;
   letter-spacing: -0.03em;
   line-height: 1.1;
+
+  &.dodatni {
+    text-shadow: 0 0 32px rgb(52 211 153 / 0.35);
+  }
 }
 
 .hero__zakres {
@@ -32,8 +43,10 @@ a {
     display: grid;
     grid-template-columns: 1fr auto;
     padding: var(--space-3) var(--space-4);
-    background: var(--surface-muted);
+    background: rgb(255 255 255 / 0.03);
+    border: 1px solid var(--border);
     border-radius: var(--radius);
+    backdrop-filter: blur(4px);
   }
 
   dt {
@@ -83,6 +96,22 @@ a {
   }
 }
 
+.kafel--zakup {
+  --kafel-kolor: var(--accent);
+}
+
+.kafel--slab {
+  --kafel-kolor: var(--chart-2);
+}
+
+.kafel--prog {
+  --kafel-kolor: var(--warning);
+}
+
+.kafel--grading {
+  --kafel-kolor: var(--success);
+}
+
 .etap--zrobione .etap__nr {
   color: var(--text-on-accent);
   background: var(--success);
@@ -97,6 +126,6 @@ a {
     color: var(--text-on-accent);
     background: var(--accent);
     border-color: var(--accent);
-    box-shadow: var(--ring);
+    box-shadow: var(--ring), var(--glow-accent);
   }
 }

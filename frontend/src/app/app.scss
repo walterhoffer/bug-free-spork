@@ -13,8 +13,13 @@
 
   h1 {
     font-size: var(--text-lg);
-    font-weight: 700;
+    font-weight: 750;
     color: var(--text);
+  }
+
+  .pokemon--umbreon,
+  .pokemon--espeon {
+    text-shadow: 0 0 18px currentColor;
   }
 }
 
@@ -24,11 +29,10 @@
   flex: none;
   width: var(--size-control);
   height: var(--size-control);
-  color: var(--accent);
-  background: var(--accent-soft);
-  border: 1px solid var(--border);
+  color: var(--bg);
+  background: linear-gradient(135deg, var(--umbreon), var(--espeon) 55%, var(--accent));
   border-radius: var(--radius);
-  box-shadow: var(--shadow-sm);
+  box-shadow: 0 0 24px -4px rgb(232 121 249 / 0.45);
 
   svg {
     width: var(--size-icon);
@@ -58,5 +62,16 @@
 
   .app-header {
     padding-top: var(--space-5);
+  }
+
+  .zakladki nav {
+    display: flex;
+  }
+
+  .zakladki a {
+    flex: 1 1 auto;
+    padding-inline: var(--space-2);
+    font-size: var(--text-xs);
+    text-align: center;
   }
 }

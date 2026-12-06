@@ -39,7 +39,7 @@
   </section>
 
   <div class="kafle">
-    <div class="kafel">
+    <div class="kafel kafel--zakup">
       <span class="kafel__etykieta">Wkład</span>
       <span class="kafel__wartosc">{{ store.koszty().razem | pln }}</span>
       <p class="kafel__opis">
@@ -47,14 +47,14 @@
         <a routerLink="/koszty">Szczegóły →</a>
       </p>
     </div>
-    <div class="kafel">
+    <div class="kafel kafel--slab">
       <span class="kafel__etykieta">Koszt jednego slaba</span>
       <span class="kafel__wartosc">{{ store.kosztNaSlab() | pln }}</span>
       <p class="kafel__opis">
         Po odliczeniu {{ store.zwrotZReszty() | pln }} ze sprzedaży reszty boxów.
       </p>
     </div>
-    <div class="kafel">
+    <div class="kafel kafel--prog">
       <span class="kafel__etykieta">Próg opłacalności</span>
       <span class="kafel__wartosc">{{ a().prog | pln }}</span>
       <p class="kafel__opis">
@@ -62,7 +62,7 @@
         {{ a().prog / liczbaKart | pln }} za kartę.
       </p>
     </div>
-    <div class="kafel">
+    <div class="kafel kafel--grading">
       <span class="kafel__etykieta">Grading się opłaca?</span>
       <span
         class="kafel__wartosc"

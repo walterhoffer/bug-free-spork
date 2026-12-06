@@ -3,13 +3,15 @@
     <section class="panel">
       <h2>Oceny z PSA</h2>
       <p class="panel__opis">
-        Wybierz ocenę każdej karty. Karty, które już wróciły z PSA, są zablokowane.
+        Wybierz ocenę PSA każdej karty. Karty, które już wróciły z PSA, są zablokowane.
       </p>
 
       <div class="karty">
         @for (kol of kolumny(); track kol.pokemon) {
           <div>
-            <h3 class="karty__naglowek">{{ nazwa[kol.pokemon] }}</h3>
+            <h3 class="karty__naglowek pokemon" [class]="'pokemon--' + kol.pokemon">
+              {{ nazwa[kol.pokemon] }}
+            </h3>
             @for (k of kol.karty; track k.id; let i = $index) {
               <div class="karta">
                 <span class="karta__nazwa">#{{ i + 1 }}</span>
@@ -24,9 +26,10 @@
                       [class.active]="store.oceny()[k.id] === o"
                       [attr.aria-pressed]="store.oceny()[k.id] === o"
                       [disabled]="store.zablokowane().has(k.id)"
+                      [attr.aria-label]="'PSA ' + o"
                       (click)="wybierz(k.id, o)"
                     >
-                      PSA {{ o }}
+                      {{ o }}
                     </button>
                   }
                 </div>
