@@ -60,35 +60,6 @@ a {
   }
 }
 
-.hero__zakres {
-  display: grid;
-  gap: var(--space-3);
-  margin: 0;
-
-  div {
-    display: grid;
-    grid-template-columns: 1fr auto;
-    align-items: center;
-    padding: var(--space-3) var(--space-4);
-    background: rgb(255 255 255 / 0.03);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    backdrop-filter: blur(4px);
-  }
-
-  dt {
-    font-size: var(--text-sm);
-    color: var(--text-muted);
-  }
-
-  dd {
-    margin: 0;
-    font-size: var(--text-lg);
-    font-weight: 700;
-    text-align: right;
-
-  }
-}
 
 .etapy {
   display: grid;

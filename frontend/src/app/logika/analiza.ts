@@ -81,3 +81,42 @@ export function analizuj(dane: Dane, spadekProc: number): Analiza {
     prog: progOplacalnosci(dane, razem),
   };
 }
+
+export interface Kubelek {
+  od: number;
+  do: number;
+  p: number;
+}
+
+export interface Histogram {
+  kubelki: Kubelek[];
+  /** Szansa wyników poniżej pierwszego kubełka, doliczona do niego. */
+  ogon: number;
+}
+
+/**
+ * Rozkład zysku w kubełkach o stałej szerokości. Rzadkie najgorsze wyniki
+ * (poniżej percentyla `odcinek`) trafiają do pierwszego kubełka, żeby wykres nie był
+ * rozciągnięty przez wyniki o znikomej szansie.
+ */
+export function histogram(warianty: WariantZZyskiem[], szerokosc: number, odcinek = 0.005): Histogram {
+  if (!warianty.length) return { kubelki: [], ogon: 0 };
+  const start = Math.floor(percentyl(warianty, odcinek) / szerokosc) * szerokosc;
+  const max = warianty.at(-1)!.zysk;
+  const n = Math.floor((max - start) / szerokosc) + 1;
+  const kubelki = Array.from({ length: n }, (_, i) => ({
+    od: start + i * szerokosc,
+    do: start + (i + 1) * szerokosc,
+    p: 0,
+  }));
+  let ogon = 0;
+  for (const w of warianty) {
+    if (w.zysk < start) {
+      ogon += w.p;
+      continue;
+    }
+    kubelki[Math.min(n - 1, Math.floor((w.zysk - start) / szerokosc))].p += w.p;
+  }
+  kubelki[0].p += ogon;
+  return { kubelki, ogon };
+}

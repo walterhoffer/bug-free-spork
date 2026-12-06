@@ -5,12 +5,13 @@ import { InwestycjaStore } from '../../inwestycja.store';
 import { naPln } from '../../logika/pieniadze';
 import { NAZWA_POKEMONA } from '../../ui/etykiety';
 import { FORMAT_PIPES } from '../../ui/format.pipes';
+import { RozkladZysku } from '../../ui/rozklad-zysku';
 
 type StanEtapu = 'zrobione' | 'teraz' | 'potem';
 
 @Component({
   selector: 'app-przeglad-page',
-  imports: [RouterLink, ...FORMAT_PIPES],
+  imports: [RouterLink, RozkladZysku, ...FORMAT_PIPES],
   templateUrl: './przeglad.page.html',
   styleUrl: './przeglad.page.scss',
 })
@@ -41,9 +42,6 @@ export class PrzegladPage {
   }
 
   protected readonly przewagaGradingu = computed(() => this.a().zyskOczekiwany - this.a().bezGradingu.zysk);
-
-  /** Zysk przy samych PSA 10 (najlepszy możliwy wynik). */
-  protected readonly najlepszy = computed(() => this.a().warianty.at(-1)?.zysk ?? 0);
 
   protected readonly etapy = computed(() => {
     const { karty, koszty } = this.store.dane;

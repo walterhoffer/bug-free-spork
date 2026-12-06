@@ -1,4 +1,4 @@
-import { analizuj, szansaZyskuPowyzej } from './analiza';
+import { analizuj, histogram, szansaZyskuPowyzej } from './analiza';
 import { zl } from './pieniadze';
 import { policzOceny, szanseOcen, wszystkieWarianty } from './prawdopodobienstwo';
 import { testoweDane } from './testowe-dane';
@@ -106,5 +106,29 @@ describe('analizuj', () => {
   it('szansa na zysk ≥ 0 równa się szansaNaZysk', () => {
     expect(szansaZyskuPowyzej(a.warianty, 0)).toBeCloseTo(a.szansaNaZysk);
     expect(szansaZyskuPowyzej(a.warianty, -1e9)).toBeCloseTo(1);
+  });
+});
+
+describe('histogram', () => {
+  const a = analizuj(testoweDane(), 20);
+  const h = histogram(a.warianty, 250);
+
+  it('sumuje się do 1 i ma kubełki o stałej szerokości', () => {
+    expect(h.kubelki.reduce((s, k) => s + k.p, 0)).toBeCloseTo(1, 10);
+    expect(h.kubelki.every((k) => k.do - k.od === 250)).toBe(true);
+  });
+
+  it('ostatni kubełek zawiera najlepszy wynik (same PSA 10, ok. 42%)', () => {
+    const ostatni = h.kubelki.at(-1)!;
+    const najlepszy = a.warianty.at(-1)!.zysk;
+    expect(najlepszy).toBeGreaterThanOrEqual(ostatni.od);
+    expect(najlepszy).toBeLessThan(ostatni.do);
+    expect(ostatni.p).toBeGreaterThan(0.41);
+  });
+
+  it('rzadkie najgorsze wyniki trafiają do pierwszego kubełka', () => {
+    expect(h.ogon).toBeGreaterThan(0);
+    expect(h.ogon).toBeLessThan(0.01);
+    expect(h.kubelki[0].od).toBeGreaterThan(a.warianty[0].zysk);
   });
 });

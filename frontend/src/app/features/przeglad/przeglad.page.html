@@ -21,16 +21,7 @@
       </p>
     </div>
 
-    <dl class="hero__zakres">
-      <div>
-        <dt>Słaby wynik</dt>
-        <dd class="liczba">{{ a().pesymistyczny | pln: 0 : true }}</dd>
-      </div>
-      <div>
-        <dt>Same PSA 10</dt>
-        <dd class="liczba">{{ najlepszy() | pln: 0 : true }}</dd>
-      </div>
-    </dl>
+    <app-rozklad-zysku [warianty]="a().warianty" [srednia]="a().zyskOczekiwany" />
   </section>
 
   <section class="panel galeria" aria-label="Karty do gradingu">

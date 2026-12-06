@@ -1,0 +1,38 @@
+<figure class="rozklad">
+  <figcaption class="rozklad__tytul">Szansa na każdy wynik</figcaption>
+
+  <div class="rozklad__plot" role="list" aria-label="Rozkład zysku według prawdopodobieństwa">
+    <span class="rozklad__srednia" [style.left.%]="pozycjaSredniej()" aria-hidden="true">
+      <span class="rozklad__srednia-etykieta">średnio</span>
+    </span>
+
+    @for (k of h().kubelki; track k.od; let first = $first) {
+      <div
+        class="rozklad__slot"
+        role="listitem"
+        tabindex="0"
+        [attr.aria-label]="
+          (first && h().ogon > 0 ? 'do ' : k.od + ' – ') + k.do + ' zł: ' + (k.p | procent)
+        "
+      >
+        @if (k.p === maxP()) {
+          <span class="rozklad__wartosc liczba" [style.bottom.%]="100">{{ k.p | procent }}</span>
+        }
+        <span class="rozklad__slupek" [style.height.%]="(k.p / maxP()) * 100"></span>
+        <span class="rozklad__tip">
+          @if (first && h().ogon > 0) {
+            poniżej {{ k.do | pln }}
+          } @else {
+            {{ k.od | pln: 0 : true }} – {{ k.do | pln: 0 : true }}
+          }
+          <strong class="liczba">{{ k.p | procent }}</strong>
+        </span>
+      </div>
+    }
+  </div>
+
+  <div class="rozklad__os liczba" aria-hidden="true">
+    <span>{{ start() | pln: 0 : true }}</span>
+    <span>{{ koniec() | pln: 0 : true }}</span>
+  </div>
+</figure>
