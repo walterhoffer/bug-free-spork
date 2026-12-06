@@ -35,7 +35,9 @@ export function formatPln(n: number, miejsca = 0): string {
 }
 
 export function formatKwota(k: Kwota): string {
+  const grosze = k.waluta !== 'JPY' && !Number.isInteger(k.kwota) ? 2 : 0;
   const liczba = new Intl.NumberFormat('pl-PL', {
+    minimumFractionDigits: grosze,
     maximumFractionDigits: k.waluta === 'JPY' ? 0 : 2,
   }).format(k.kwota);
   return k.waluta === 'USD' ? `$${liczba}` : `${liczba} ${SYMBOL[k.waluta]}`;

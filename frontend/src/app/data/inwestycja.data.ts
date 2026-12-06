@@ -22,22 +22,35 @@ import { Dane } from './typy';
 const KURSY: Dane['kursy'] = {
   EUR: 4.25,
   USD: 3.65,
-  // 37 500 ¥ zapłacone przez ZenMarket = 1045,84 zł (0,02789 zł/¥). Po odjęciu 3,5% za
-  // zasilenie konta wychodzi ok. 0,02695 zł/¥. Wcześniejsze 2,40 zł/100 ¥ z rozmowy było nieaktualne.
-  JPY: 0.02695,
+  // 37 500 ¥ zapłacone przez ZenMarket = 1045,84 zł (0,02789 zł/¥). Po odjęciu 5% za
+  // zasilenie konta wychodzi 0,026561 zł/¥. Wcześniejsze 2,40 zł/100 ¥ z rozmowy było nieaktualne.
+  JPY: 0.026561,
 };
 
 const KOSZTY: Dane['koszty'] = [
+  // Płatność w ZenMarket: 37 500 ¥ = 1045,84 zł. Trzy pozycje poniżej sumują się do tej kwoty.
   {
     id: 'boxy',
     etap: 'zakup',
-    nazwa: '3 boxy + prowizje ZenMarket',
-    kwota: zl(
-      1045.84,
-      'ZenMarket: boxy 11 500 ¥ (ehfr2) + 12 000 ¥ (ehfr3) + 11 490 ¥ (ehfr5) = 34 990 ¥, + 2 510 ¥ prowizji; razem 37 500 ¥',
-    ),
+    nazwa: '3 boxy',
+    kwota: jpy(34990, 'ZenMarket: 11 500 ¥ (ehfr2) + 12 000 ¥ (ehfr3) + 11 490 ¥ (ehfr5)'),
     status: 'zaplacone',
-    notatka: 'Dostawa do magazynu w Japonii w cenie, konsolidacja i standardowe pakowanie 0 zł.',
+    notatka: 'Dostawa do magazynu w Japonii w cenie.',
+  },
+  {
+    id: 'prowizja-zenmarket',
+    etap: 'zakup',
+    nazwa: 'Prowizja ZenMarket',
+    kwota: jpy(2510, 'ZenMarket: 37 500 ¥ − 34 990 ¥ za boxy'),
+    status: 'zaplacone',
+    notatka: 'Konsolidacja i standardowe pakowanie 0 zł.',
+  },
+  {
+    id: 'zasilenie-zakup',
+    etap: 'zakup',
+    nazwa: 'Zasilenie konta ZenMarket (5%)',
+    kwota: zl(49.8025, 'różnica między 1045,84 zł a 37 500 ¥ po kursie 0,026561 zł/¥'),
+    status: 'zaplacone',
   },
   {
     id: 'ems',
@@ -50,8 +63,8 @@ const KOSZTY: Dane['koszty'] = [
   {
     id: 'ems-zasilenie',
     etap: 'import',
-    nazwa: 'Zasilenie konta ZenMarket pod EMS (3,5%)',
-    kwota: szac(jpy(308, '3,5% od 8 800 ¥')),
+    nazwa: 'Zasilenie konta ZenMarket pod EMS (5%)',
+    kwota: szac(jpy(440, '5% od 8 800 ¥')),
     status: 'szacunek',
   },
   {

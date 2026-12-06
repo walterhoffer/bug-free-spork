@@ -14,6 +14,7 @@ describe('pieniadze', () => {
     expect(formatPln(12345.6).replace(/\s/g, ' ')).toBe('12 346 zł');
     expect(formatKwota({ kwota: 34.99, waluta: 'EUR' })).toBe('34,99 €');
     expect(formatKwota({ kwota: 121, waluta: 'USD' })).toBe('$121');
+    expect(formatKwota({ kwota: 49.8025, waluta: 'PLN' })).toBe('49,80 zł');
   });
 });
 
