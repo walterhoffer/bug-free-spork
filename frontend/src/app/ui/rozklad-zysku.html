@@ -1,14 +1,20 @@
 <figure class="rozklad">
-  <figcaption class="rozklad__tytul">Szansa na każdy wynik</figcaption>
+  <figcaption class="rozklad__tytul">
+    Szansa na każdy wynik
+    @if (wybrany() !== undefined) {
+      <span class="rozklad__legenda"><i></i>Twoje oceny</span>
+    }
+  </figcaption>
 
   <div class="rozklad__plot" role="list" aria-label="Rozkład zysku według prawdopodobieństwa">
     <span class="rozklad__srednia" [style.left.%]="pozycjaSredniej()" aria-hidden="true">
       <span class="rozklad__srednia-etykieta">średnio</span>
     </span>
 
-    @for (k of h().kubelki; track k.od; let first = $first) {
+    @for (k of h().kubelki; track k.od; let first = $first, i = $index) {
       <div
         class="rozklad__slot"
+        [class.rozklad__slot--wybrany]="czyWybrany(i)"
         role="listitem"
         tabindex="0"
         [attr.aria-label]="

@@ -1,27 +1,31 @@
 <div class="strona">
   <section class="panel hero">
     <div class="hero__glowny">
-      <span class="kafel__etykieta">Zysk oczekiwany</span>
-      <p
-        class="hero__zysk liczba"
-        [class.dodatni]="a().zyskOczekiwany >= 0"
-        [class.ujemny]="a().zyskOczekiwany < 0"
-      >
-        {{ a().zyskOczekiwany | pln: 0 : true }}
+      <span class="kafel__etykieta">Zysk przy Twoich ocenach</span>
+      <p class="hero__zysk liczba" [class.dodatni]="zysk() >= 0" [class.ujemny]="zysk() < 0">
+        {{ zysk() | pln: 0 : true }}
       </p>
       <p class="roi">
-        <span class="roi__chip" [class.ujemny]="roi(a().zyskOczekiwany) < 0">
-          {{ roi(a().zyskOczekiwany) >= 0 ? '+' : '' }}{{ roi(a().zyskOczekiwany) | procent }}
+        <span class="roi__chip" [class.ujemny]="zysk() < 0">
+          {{ zysk() >= 0 ? '+' : '' }}{{ roi(zysk()) | procent }}
         </span>
         zwrotu z wkładu {{ store.koszty().razem | pln }}
       </p>
       <p class="kafel__opis">
-        Średnio, przy cenach slabów −{{ store.spadekCen() }}%.
-        <a routerLink="/scenariusze">Scenariusze →</a>
+        <strong>{{ opisOcen() }}</strong>, ceny slabów −{{ store.spadekCen() }}%.
+        <a routerLink="/scenariusze">Zmień oceny →</a>
+      </p>
+      <p class="kafel__opis">
+        Średnio ze wszystkich możliwych ocen:
+        <strong class="liczba">{{ a().zyskOczekiwany | pln: 0 : true }}</strong>
       </p>
     </div>
 
-    <app-rozklad-zysku [warianty]="a().warianty" [srednia]="a().zyskOczekiwany" />
+    <app-rozklad-zysku
+      [warianty]="a().warianty"
+      [srednia]="a().zyskOczekiwany"
+      [wybrany]="zysk()"
+    />
   </section>
 
   <section class="panel galeria" aria-label="Karty do gradingu">
@@ -52,6 +56,14 @@
             <div>
               <dt>Szansa na 10</dt>
               <dd class="liczba">{{ g.szansa10 | procent }}</dd>
+            </div>
+            <div>
+              <dt>Twoje oceny</dt>
+              <dd class="oceny">
+                @for (o of g.oceny; track $index) {
+                  <span class="ocena" [class.ocena--10]="o === 10">{{ o }}</span>
+                }
+              </dd>
             </div>
           </dl>
         </figcaption>

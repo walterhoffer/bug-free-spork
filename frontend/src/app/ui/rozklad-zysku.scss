@@ -7,9 +7,32 @@
 }
 
 .rozklad__tytul {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
   margin-bottom: var(--space-5);
   font-size: var(--text-sm);
   color: var(--text-muted);
+}
+
+.rozklad__legenda {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-xs);
+
+  i {
+    width: 0.625rem;
+    height: 0.625rem;
+    border-radius: 3px;
+    background: var(--umbreon);
+  }
+}
+
+.rozklad__slot--wybrany .rozklad__slupek,
+.rozklad__slot--wybrany:hover .rozklad__slupek {
+  background: var(--umbreon);
+  box-shadow: 0 0 16px -2px rgb(250 204 21 / 0.55);
 }
 
 .rozklad__plot {
