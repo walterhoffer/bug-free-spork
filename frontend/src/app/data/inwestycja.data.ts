@@ -188,6 +188,7 @@ const SYMULACJA: Dane['symulacja'] = {
   gradingZaKarte: PSA_ZA_KARTE,
   wysylkaPsa: WYSYLKA_PSA,
   maxBoxow: 20,
+  limitBagazu: eur(430, 'zwolnienie dla podróżnych, transport lotniczy'),
 };
 
 export const DANE: Dane = {

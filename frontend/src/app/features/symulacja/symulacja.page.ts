@@ -2,13 +2,14 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { InwestycjaStore } from '../../inwestycja.store';
 import { symuluj } from '../../logika/symulacja';
 import { FORMAT_PIPES } from '../../ui/format.pipes';
+import { KalkulatorZakupu } from './kalkulator-zakupu';
 
 /** Liczby boxów w tabeli porównania (wybrana liczba dochodzi, jeśli jej tu nie ma). */
 const POROWNANIE = [1, 2, 3, 5, 10, 15, 20];
 
 @Component({
   selector: 'app-symulacja-page',
-  imports: [...FORMAT_PIPES],
+  imports: [KalkulatorZakupu, ...FORMAT_PIPES],
   templateUrl: './symulacja.page.html',
   styleUrl: './symulacja.page.scss',
 })

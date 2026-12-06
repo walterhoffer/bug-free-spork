@@ -45,6 +45,7 @@ export function testoweDane(zmiany: Partial<Dane> = {}): Dane {
       gradingZaKarte: eur(25),
       wysylkaPsa: zl(100),
       maxBoxow: 20,
+      limitBagazu: eur(430),
     },
     ...zmiany,
   };

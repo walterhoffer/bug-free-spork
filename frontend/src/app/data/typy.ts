@@ -109,6 +109,11 @@ export interface Symulacja {
   wysylkaPsa: Kwota;
   /** Górna granica suwaka. */
   maxBoxow: number;
+  /**
+   * Limit wartości towaru w bagażu bez cła i VAT (podróż samolotem). Dotyczy towaru na
+   * własny użytek; powyżej limitu cło i VAT płaci się od całej wartości.
+   */
+  limitBagazu: Kwota;
 }
 
 export interface Dane {

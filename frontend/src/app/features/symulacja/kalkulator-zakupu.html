@@ -1,0 +1,135 @@
+<section class="panel">
+  <h2>Kalkulator: osobiście czy przez ZenMarket?</h2>
+  <p class="panel__opis">
+    Wpisz, ile kosztuje towar w Japonii. Zobaczysz, ile zapłacisz przez ZenMarket z wysyłką i
+    odprawą, a ile kupując osobiście i przywożąc go w bagażu.
+  </p>
+
+  <div class="pola">
+    <label class="pole">
+      <span class="pole__etykieta">Wartość towaru</span>
+      <span class="pole__wejscie">
+        <input
+          type="number"
+          inputmode="decimal"
+          min="0"
+          step="100"
+          [value]="wartosc()"
+          (input)="ustawWartosc($event)"
+        />
+        <span class="pole__jednostka">zł</span>
+      </span>
+    </label>
+    <label class="pole">
+      <span class="pole__etykieta">Waga paczki <span class="drobne">(opcjonalnie)</span></span>
+      <span class="pole__wejscie">
+        <input
+          type="number"
+          inputmode="decimal"
+          min="0"
+          step="0.5"
+          [placeholder]="'ok. ' + (wynik().wagaKg | liczba)"
+          (input)="ustawWage($event)"
+        />
+        <span class="pole__jednostka">kg</span>
+      </span>
+    </label>
+    <label class="pole">
+      <span class="pole__etykieta">Koszt podróży <span class="drobne">(opcjonalnie)</span></span>
+      <span class="pole__wejscie">
+        <input
+          type="number"
+          inputmode="decimal"
+          min="0"
+          step="100"
+          placeholder="0"
+          (input)="ustawPodroz($event)"
+        />
+        <span class="pole__jednostka">zł</span>
+      </span>
+    </label>
+  </div>
+
+  <label class="zgloszenie">
+    <input type="checkbox" [checked]="zglaszaj()" (change)="ustawZgloszenie($event)" />
+    Zgłaszam towar na lotnisku i płacę cło i VAT, nawet w limicie (np. bo kupuję na sprzedaż)
+  </label>
+
+  <div class="wynik">
+    <div>
+      <span class="kafel__etykieta">Oszczędzasz na wysyłce i odprawie</span>
+      <p
+        class="wynik__kwota liczba"
+        [class.dodatni]="wynik().oszczednosc >= 0"
+        [class.ujemny]="wynik().oszczednosc < 0"
+      >
+        {{ wynik().oszczednosc | pln: 0 : true }}
+      </p>
+      <p class="kafel__opis">
+        {{ wynik().procent | procent }} wartości towaru. Przez ZenMarket zapłacisz
+        <strong class="liczba">{{ wynik().zenmarket.razem | pln }}</strong>, osobiście
+        <strong class="liczba">{{ wynik().osobiscie.razem | pln }}</strong>.
+      </p>
+    </div>
+    @if (kosztPodrozy() > 0) {
+      <div class="wynik__podroz">
+        <span class="kafel__etykieta">Po odjęciu podróży</span>
+        <p
+          class="wynik__netto liczba"
+          [class.dodatni]="wynik().netto >= 0"
+          [class.ujemny]="wynik().netto < 0"
+        >
+          {{ wynik().netto | pln: 0 : true }}
+        </p>
+        <p class="kafel__opis">
+          @if (wynik().progPodrozy; as prog) {
+            Podróż za {{ kosztPodrozy() | pln }} zwraca się przy towarze za co najmniej
+            <strong class="liczba">{{ prog | pln }}</strong>.
+          } @else {
+            Przy tych założeniach oszczędność nie pokrywa kosztu podróży.
+          }
+        </p>
+      </div>
+    }
+  </div>
+
+  <div class="siatka-2">
+    @for (
+      w of [
+        { tytul: 'Przez ZenMarket', dane: wynik().zenmarket },
+        { tytul: 'Osobiście w Japonii', dane: wynik().osobiscie },
+      ];
+      track w.tytul
+    ) {
+      <div>
+        <h3 class="kolumna__tytul">{{ w.tytul }}</h3>
+        <table class="tabela">
+          <tbody>
+            @for (p of w.dane.pozycje; track p.nazwa) {
+              <tr>
+                <td>
+                  {{ p.nazwa }}
+                  @if (p.opis) {
+                    <div class="drobne">{{ p.opis }}</div>
+                  }
+                </td>
+                <td class="num">{{ p.pln | pln: 2 }}</td>
+              </tr>
+            }
+            <tr class="suma">
+              <td>Razem</td>
+              <td class="num">{{ w.dane.razem | pln: 2 }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    }
+  </div>
+
+  <p class="drobne przypis">
+    Bez cła i VAT możesz przywieźć w bagażu towar do {{ zal.limitBagazu | kwota }} na osobę (podróż
+    samolotem), ale tylko na własny użytek. Powyżej limitu cło i VAT liczę od całej wartości towaru.
+    Prowizję ZenMarket liczę w tej samej proporcji do ceny co przy boxach; waga bez podania jest
+    szacowana jak dla boxów.
+  </p>
+</section>

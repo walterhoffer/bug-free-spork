@@ -44,6 +44,16 @@ export interface WynikSymulacji extends KosztySymulacji {
   pesymistyczny: number;
 }
 
+/** EMS do Polski: stała + stawka za kg, waga zaokrąglana w górę do 0,5 kg. */
+export function kosztEms(dane: Dane, wagaKg: number): { wagaKg: number; pln: number } {
+  const s = dane.symulacja;
+  const zaokraglona = Math.max(0.5, Math.ceil(wagaKg * 2) / 2);
+  return {
+    wagaKg: zaokraglona,
+    pln: naPln(s.emsStala, dane.kursy) + zaokraglona * naPln(s.emsZaKg, dane.kursy),
+  };
+}
+
 /**
  * Koszty zakupu `n` boxów: ZenMarket → EMS → odprawa → PSA.
  * Bez gradingu odpadają opłaty PSA i wysyłka do PSA; na miejscu odpada wszystko poza boxami.
@@ -64,8 +74,9 @@ export function kosztySymulacji(
 
   if (!naMiejscu) {
     const prowizja = n * pln(s.prowizjaNaBox);
-    wagaKg = Math.ceil((n * s.wagaBoxuKg + s.wagaOpakowaniaKg) * 2) / 2;
-    const ems = pln(s.emsStala) + wagaKg * pln(s.emsZaKg);
+    const paczka = kosztEms(dane, n * s.wagaBoxuKg + s.wagaOpakowaniaKg);
+    wagaKg = paczka.wagaKg;
+    const ems = paczka.pln;
     const zasilenie = ((boxy + prowizja + ems) * s.zasilenieProc) / 100;
 
     const wartoscCelna = boxy + ems;
