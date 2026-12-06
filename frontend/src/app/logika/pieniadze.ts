@@ -1,0 +1,48 @@
+import { Kursy, Kwota, Waluta } from '../data/typy';
+
+function kwota(waluta: Waluta) {
+  return (k: number, zrodlo?: string): Kwota => (zrodlo ? { kwota: k, waluta, zrodlo } : { kwota: k, waluta });
+}
+
+export const zl = kwota('PLN');
+export const eur = kwota('EUR');
+export const usd = kwota('USD');
+export const jpy = kwota('JPY');
+
+/** Oznacza kwotę jako założenie. */
+export function szac(k: Kwota): Kwota {
+  return { ...k, szacunek: true };
+}
+
+export function naPln(k: Kwota, kursy: Kursy): number {
+  return k.waluta === 'PLN' ? k.kwota : k.kwota * kursy[k.waluta];
+}
+
+export function zaokr(n: number, miejsca = 2): number {
+  const m = 10 ** miejsca;
+  return Math.round(n * m) / m;
+}
+
+const SYMBOL: Record<Waluta, string> = { PLN: 'zł', EUR: '€', USD: '$', JPY: '¥' };
+
+export function formatPln(n: number, miejsca = 0): string {
+  return new Intl.NumberFormat('pl-PL', {
+    style: 'currency',
+    currency: 'PLN',
+    minimumFractionDigits: miejsca,
+    maximumFractionDigits: miejsca,
+  }).format(n);
+}
+
+export function formatKwota(k: Kwota): string {
+  const liczba = new Intl.NumberFormat('pl-PL', {
+    maximumFractionDigits: k.waluta === 'JPY' ? 0 : 2,
+  }).format(k.kwota);
+  return k.waluta === 'USD' ? `$${liczba}` : `${liczba} ${SYMBOL[k.waluta]}`;
+}
+
+export function formatProcent(p: number): string {
+  const proc = p * 100;
+  const miejsca = proc >= 10 ? 1 : proc >= 0.1 ? 2 : 4;
+  return `${new Intl.NumberFormat('pl-PL', { maximumFractionDigits: miejsca }).format(proc)}%`;
+}

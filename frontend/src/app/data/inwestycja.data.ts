@@ -1,0 +1,144 @@
+/**
+ * ============================================================================
+ *  JEDYNE MIEJSCE Z DANYMI. Wszystkie wyniki (sumy, VAT, cło, zysk, szanse)
+ *  liczy aplikacja: tutaj wpisuj tylko surowe liczby.
+ * ============================================================================
+ *
+ *  Zasady:
+ *  - Kwoty wpisuj w oryginalnej walucie: zl(…), eur(…), usd(…), jpy(…).
+ *    Drugi argument to źródło, np. 'Cardmarket, najtańsza oferta, 2026-12-06'.
+ *  - Założenie owijaj w szac(…), żeby na ekranie było oznaczone jako szacunek.
+ *  - Koszt: status 'zaplacone' | 'znane' | 'szacunek'. Zapłaciłeś? Zmień na 'zaplacone'
+ *    i popraw kwotę na faktyczną.
+ *  - Po odprawie wpisz IMPORT.faktyczneClo / faktycznyVat: zastąpią wyliczenie.
+ *  - Karta wróciła z PSA? Ustaw status: 'oceniona' i ocena: 10 | 9 | 8.
+ *    Sprzedana? status: 'sprzedana' i sprzedanaZa: eur(…) (cena brutto, przed prowizją).
+ *    Scenariusze i szanse same zawężą się do kart, których ocena jest jeszcze nieznana.
+ *  - Sprzedany otwarty zestaw: dopisz cenę do RESZTA_BOXOW.sprzedane.
+ */
+import { eur, jpy, szac, usd, zl } from '../logika/pieniadze';
+import { Dane } from './typy';
+
+const KURSY: Dane['kursy'] = {
+  EUR: 4.25,
+  USD: 3.65,
+  // 38 000 ¥ zapłacone przez ZenMarket = 1059,77 zł. Po odjęciu 3,5% za zasilenie konta
+  // wychodzi ok. 0,0270 zł/¥. Wcześniejsze 2,40 zł/100 ¥ z rozmowy było nieaktualne.
+  JPY: 0.027,
+};
+
+const KOSZTY: Dane['koszty'] = [
+  {
+    id: 'boxy',
+    etap: 'zakup',
+    nazwa: '3 boxy + prowizje ZenMarket',
+    kwota: zl(1059.77, 'ZenMarket: 35 500 ¥ boxy + 2 400 ¥ prowizji, razem 38 000 ¥'),
+    status: 'znane',
+    notatka: 'Dostawa do magazynu w Japonii w cenie, konsolidacja i standardowe pakowanie 0 zł.',
+  },
+  {
+    id: 'ems',
+    etap: 'import',
+    nazwa: 'EMS Japonia → Polska',
+    kwota: szac(jpy(8800, 'Japan Post EMS, paczka 2,5–3 kg')),
+    status: 'szacunek',
+    notatka: 'Jeśli paczka zmieści się w 2,5 kg: 7 750 ¥.',
+  },
+  {
+    id: 'ems-zasilenie',
+    etap: 'import',
+    nazwa: 'Zasilenie konta ZenMarket pod EMS (3,5%)',
+    kwota: szac(jpy(308, '3,5% od 8 800 ¥')),
+    status: 'szacunek',
+  },
+  {
+    id: 'odprawa',
+    etap: 'import',
+    nazwa: 'Obsługa odprawy celnej',
+    kwota: szac(zl(30)),
+    status: 'szacunek',
+    notatka: 'Rezerwa: dokładna opłata przewoźnika niepotwierdzona.',
+  },
+  {
+    id: 'psa',
+    etap: 'grading',
+    nazwa: 'PSA Frankfurt, usługa Value',
+    kwota: eur(34.99, 'Cennik PSA Frankfurt'),
+    ilosc: 6,
+    status: 'znane',
+    notatka: 'Termin 90–100 dni roboczych.',
+  },
+  {
+    id: 'psa-wysylka',
+    etap: 'grading',
+    nazwa: 'Wysyłka do PSA i z powrotem + materiały',
+    kwota: szac(zl(110)),
+    status: 'szacunek',
+    notatka: 'Koszt zwrotu PSA pokaże przy składaniu zgłoszenia.',
+  },
+];
+
+const IMPORT: Dane['import'] = {
+  // Wartość celna = towar + transport do UE. Prowizje ZenMarket nie wchodzą.
+  wartoscCelna: [jpy(35500, 'boxy'), jpy(8800, 'EMS')],
+  stawkaCla: 2.7, // 0%, jeśli zostanie uznane pochodzenie japońskie (umowa UE–Japonia)
+  stawkaVat: 23,
+};
+
+const CENY: Dane['ceny'] = {
+  umbreon: {
+    10: eur(325, 'Cardmarket, najtańsza oferta, 2026-12-06'),
+    9: usd(121, 'eBay, oferty $92–205 (mediana), grudzień 2026'),
+    8: szac(zl(200, 'brak danych')),
+  },
+  espeon: {
+    10: eur(279, 'Cardmarket, najtańsza oferta, 2026-12-06'),
+    9: eur(119.99, 'Cardmarket, najtańsza oferta, 2026-12-06'),
+    8: szac(zl(200, 'brak danych')),
+  },
+};
+
+const CENY_BEZ_GRADINGU: Dane['cenyBezGradingu'] = {
+  umbreon: usd(87, 'wycena rynkowa raw, grudzień 2026'),
+  espeon: usd(45, 'sprzedaże raw $40–48, grudzień 2026'),
+};
+
+const POPULACJA: Dane['populacja'] = {
+  umbreon: { 10: 1246, 9: 139, 8: 17 },
+  espeon: { 10: 621, 9: 105, 8: 11 },
+};
+
+const KARTY: Dane['karty'] = [
+  { id: 'U1', pokemon: 'umbreon', numer: '044/040', status: 'w-drodze' },
+  { id: 'U2', pokemon: 'umbreon', numer: '044/040', status: 'w-drodze' },
+  { id: 'U3', pokemon: 'umbreon', numer: '044/040', status: 'w-drodze' },
+  { id: 'E1', pokemon: 'espeon', numer: '043/040', status: 'w-drodze' },
+  { id: 'E2', pokemon: 'espeon', numer: '043/040', status: 'w-drodze' },
+  { id: 'E3', pokemon: 'espeon', numer: '043/040', status: 'w-drodze' },
+];
+
+const RESZTA_BOXOW: Dane['resztaBoxow'] = {
+  sztuk: 3,
+  cenaZaZestaw: szac(zl(125, 'proponowana cena, OLX / Vinted')),
+  sprzedane: [],
+};
+
+const USTAWIENIA: Dane['ustawienia'] = {
+  prowizjaSprzedazy: 5,
+  spadekCen: 20,
+  podatek: 0,
+  dataZakupu: '2026-12-06',
+};
+
+export const DANE: Dane = {
+  kursy: KURSY,
+  koszty: KOSZTY,
+  import: IMPORT,
+  ceny: CENY,
+  cenyBezGradingu: CENY_BEZ_GRADINGU,
+  populacja: POPULACJA,
+  dataPopulacji: '2026-12-06',
+  karty: KARTY,
+  resztaBoxow: RESZTA_BOXOW,
+  ustawienia: USTAWIENIA,
+};
