@@ -67,5 +67,7 @@ describe('formatProcent', () => {
     expect(formatProcent(1)).toBe('100%');
     expect(formatProcent(0.4199)).toBe('42%');
     expect(formatProcent(0.0353)).toBe('3,53%');
+    expect(formatProcent(1.7038)).toBe('170%');
+    expect(formatProcent(-0.329)).toBe('-32,9%');
   });
 });

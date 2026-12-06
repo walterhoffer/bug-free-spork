@@ -49,6 +49,7 @@ export function formatProcent(p: number): string {
   if (p > 0.999 && p < 1) return '> 99,9%';
   if (p > 0 && p < 0.000001) return '< 0,0001%';
   const proc = p * 100;
-  const miejsca = proc >= 10 ? 1 : proc >= 0.1 ? 2 : 4;
+  const abs = Math.abs(proc);
+  const miejsca = abs >= 100 ? 0 : abs >= 10 ? 1 : abs >= 0.1 ? 2 : 4;
   return `${new Intl.NumberFormat('pl-PL', { maximumFractionDigits: miejsca }).format(proc)}%`;
 }

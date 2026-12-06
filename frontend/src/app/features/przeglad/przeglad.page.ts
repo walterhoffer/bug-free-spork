@@ -17,6 +17,11 @@ export class PrzegladPage {
   protected readonly a = this.store.analiza;
   protected readonly liczbaKart = this.store.dane.karty.length;
 
+  /** Zysk jako ułamek wkładu (ROI). */
+  protected roi(zysk: number): number {
+    return zysk / this.store.koszty().razem;
+  }
+
   protected readonly przewagaGradingu = computed(() => this.a().zyskOczekiwany - this.a().bezGradingu.zysk);
 
   protected readonly wolneOdPit = computed(() =>

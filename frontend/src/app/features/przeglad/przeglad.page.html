@@ -9,6 +9,12 @@
       >
         {{ a().zyskOczekiwany | pln: 0 : true }}
       </p>
+      <p class="roi">
+        <span class="roi__chip" [class.ujemny]="roi(a().zyskOczekiwany) < 0">
+          {{ roi(a().zyskOczekiwany) >= 0 ? '+' : '' }}{{ roi(a().zyskOczekiwany) | procent }}
+        </span>
+        zwrotu z wkładu {{ store.koszty().razem | pln }}
+      </p>
       <p class="kafel__opis">
         Średnia ze wszystkich możliwych ocen ważona ich szansą, przy spadku cen slabów o
         <strong>{{ store.spadekCen() }}%</strong>. Przy cenach z ofert:
@@ -22,12 +28,18 @@
     <dl class="hero__zakres">
       <div>
         <dt>Słaby wynik</dt>
-        <dd class="liczba">{{ a().pesymistyczny | pln: 0 : true }}</dd>
+        <dd class="liczba">
+          {{ a().pesymistyczny | pln: 0 : true }}
+          <small>{{ roi(a().pesymistyczny) | procent }} wkładu</small>
+        </dd>
         <span class="drobne">5% wyników jest gorszych</span>
       </div>
       <div>
         <dt>Mediana</dt>
-        <dd class="liczba">{{ a().mediana | pln: 0 : true }}</dd>
+        <dd class="liczba">
+          {{ a().mediana | pln: 0 : true }}
+          <small>{{ roi(a().mediana) | procent }} wkładu</small>
+        </dd>
         <span class="drobne">połowa wyników jest lepsza</span>
       </div>
       <div>
