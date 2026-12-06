@@ -4,7 +4,6 @@ import { POKEMONY } from '../../data/typy';
 import { InwestycjaStore } from '../../inwestycja.store';
 import { naPln } from '../../logika/pieniadze';
 import { NAZWA_POKEMONA } from '../../ui/etykiety';
-import { wolneOdPitOd } from '../../logika/podatek';
 import { FORMAT_PIPES } from '../../ui/format.pipes';
 
 type StanEtapu = 'zrobione' | 'teraz' | 'potem';
@@ -31,7 +30,6 @@ export class PrzegladPage {
         sztuk: karty.length,
         obrazek: dane.obrazki[p],
         cena10: naPln(dane.ceny[p][10], dane.kursy),
-        cenaRaw: naPln(dane.cenyBezGradingu[p], dane.kursy),
         szansa10: this.store.szanse()[p][10],
       };
     });
@@ -44,11 +42,8 @@ export class PrzegladPage {
 
   protected readonly przewagaGradingu = computed(() => this.a().zyskOczekiwany - this.a().bezGradingu.zysk);
 
-  protected readonly wolneOdPit = computed(() =>
-    new Intl.DateTimeFormat('pl-PL', { dateStyle: 'long', timeZone: 'UTC' }).format(
-      new Date(wolneOdPitOd(this.store.dane.ustawienia.dataZakupu)),
-    ),
-  );
+  /** Zysk przy samych PSA 10 (najlepszy możliwy wynik). */
+  protected readonly najlepszy = computed(() => this.a().warianty.at(-1)?.zysk ?? 0);
 
   protected readonly etapy = computed(() => {
     const { karty, koszty } = this.store.dane;

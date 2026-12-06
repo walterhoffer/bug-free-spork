@@ -16,36 +16,19 @@
         zwrotu z wkładu {{ store.koszty().razem | pln }}
       </p>
       <p class="kafel__opis">
-        Średnia ze wszystkich możliwych ocen ważona ich szansą, przy spadku cen slabów o
-        <strong>{{ store.spadekCen() }}%</strong>. Przy cenach z ofert:
-        <strong class="liczba">{{
-          store.analizaBezSpadku().zyskOczekiwany | pln: 0 : true
-        }}</strong>.
-        <a routerLink="/scenariusze">Zmień w scenariuszach →</a>
+        Średnio, przy cenach slabów −{{ store.spadekCen() }}%.
+        <a routerLink="/scenariusze">Scenariusze →</a>
       </p>
     </div>
 
     <dl class="hero__zakres">
       <div>
         <dt>Słaby wynik</dt>
-        <dd class="liczba">
-          {{ a().pesymistyczny | pln: 0 : true }}
-          <small>{{ roi(a().pesymistyczny) | procent }} wkładu</small>
-        </dd>
-        <span class="drobne">5% wyników jest gorszych</span>
+        <dd class="liczba">{{ a().pesymistyczny | pln: 0 : true }}</dd>
       </div>
       <div>
-        <dt>Mediana</dt>
-        <dd class="liczba">
-          {{ a().mediana | pln: 0 : true }}
-          <small>{{ roi(a().mediana) | procent }} wkładu</small>
-        </dd>
-        <span class="drobne">połowa wyników jest lepsza</span>
-      </div>
-      <div>
-        <dt>Szansa na zysk</dt>
-        <dd class="liczba">{{ a().szansaNaZysk | procent }}</dd>
-        <span class="drobne">wg raportu populacji PSA</span>
+        <dt>Same PSA 10</dt>
+        <dd class="liczba">{{ najlepszy() | pln: 0 : true }}</dd>
       </div>
     </dl>
   </section>
@@ -69,15 +52,11 @@
         </span>
         <figcaption>
           <span class="galeria__nazwa" [class]="'pokemon--' + g.pokemon">{{ g.nazwa }}</span>
-          <span class="drobne">{{ g.numer }} · SAR · {{ g.sztuk }} szt. w boxach</span>
+          <span class="drobne">{{ g.numer }} · {{ g.sztuk }} szt.</span>
           <dl>
             <div>
               <dt>PSA 10</dt>
               <dd class="liczba">{{ g.cena10 | pln }}</dd>
-            </div>
-            <div>
-              <dt>Bez gradingu</dt>
-              <dd class="liczba">{{ g.cenaRaw | pln }}</dd>
             </div>
             <div>
               <dt>Szansa na 10</dt>
@@ -90,31 +69,18 @@
   </section>
 
   <div class="kafle">
-    <div class="kafel kafel--zakup">
+    <a class="kafel kafel--zakup" routerLink="/koszty">
       <span class="kafel__etykieta">Wkład</span>
       <span class="kafel__wartosc">{{ store.koszty().razem | pln }}</span>
-      <p class="kafel__opis">
-        {{ store.koszty().wgStatusu.szacunek | pln }} to wciąż szacunki.
-        <a routerLink="/koszty">Szczegóły →</a>
-      </p>
-    </div>
-    <div class="kafel kafel--slab">
-      <span class="kafel__etykieta">Koszt jednego slaba</span>
-      <span class="kafel__wartosc">{{ store.kosztNaSlab() | pln }}</span>
-      <p class="kafel__opis">
-        Po odliczeniu {{ store.zwrotZReszty() | pln }} ze sprzedaży reszty boxów.
-      </p>
-    </div>
+      <p class="kafel__opis">Szczegóły kosztów →</p>
+    </a>
     <div class="kafel kafel--prog">
       <span class="kafel__etykieta">Próg opłacalności</span>
       <span class="kafel__wartosc">{{ a().prog | pln }}</span>
-      <p class="kafel__opis">
-        Za tyle łącznie trzeba sprzedać {{ liczbaKart }} slabów, średnio
-        {{ a().prog / liczbaKart | pln }} za kartę.
-      </p>
+      <p class="kafel__opis">średnio {{ a().prog / liczbaKart | pln }} za slab</p>
     </div>
     <div class="kafel kafel--grading">
-      <span class="kafel__etykieta">Grading się opłaca?</span>
+      <span class="kafel__etykieta">Grading vs sprzedaż raw</span>
       <span
         class="kafel__wartosc"
         [class.dodatni]="przewagaGradingu() >= 0"
@@ -122,9 +88,7 @@
       >
         {{ przewagaGradingu() | pln: 0 : true }}
       </span>
-      <p class="kafel__opis">
-        Względem sprzedaży kart bez gradingu ({{ a().bezGradingu.zysk | pln: 0 : true }} zysku).
-      </p>
+      <p class="kafel__opis">tyle więcej daje grading</p>
     </div>
   </div>
 
@@ -159,10 +123,4 @@
       }
     </ol>
   </section>
-
-  <p class="uwaga">
-    <strong>Podatek:</strong> sprzedaż po {{ wolneOdPit() }} (pół roku od końca miesiąca zakupu)
-    jest zwolniona z PIT, a wcześniejsza nie. Teraz liczę podatek
-    {{ store.dane.ustawienia.podatek }}%. Potwierdź to u księgowego.
-  </p>
 </div>
