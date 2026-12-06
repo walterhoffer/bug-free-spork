@@ -43,14 +43,14 @@ Aplikacja pokazuje koszty i możliwy zysk z jednej inwestycji. Trzy japońskie b
 | Kurs jena | 2,40 zł / 100 ¥ | 2,70 zł / 100 ¥ | 38 000 ¥ zapłacone jako 1059,77 zł, po odjęciu 3,5% za zasilenie konta |
 | EMS | 245 zł po kursie z płatności | 8 800 ¥ po kursie rynkowym + osobna pozycja: zasilenie konta 3,5% | prowizja widoczna jako osobny koszt |
 | Podstawa cła i VAT | 1059,77 zł + EMS (z prowizjami) | 35 500 ¥ + 8 800 ¥ | prowizja ZenMarket nie wchodzi do wartości celnej |
-| Umbreon PSA 9 | 325 zł „szacunek” | $121 (≈ 442 zł), mediana ofert eBay $92–205 | 325 zł było niżej niż Espeon PSA 9 (510 zł), co nie miało sensu |
+| Umbreon PSA 9 / PSA 8 | 325 zł / 200 zł „szacunek” | ok. 200 € / 99,98 € (Cardmarket) | ceny z rynku europejskiego zamiast założeń |
 | Podatek | pominięty | pole `podatek` (domyślnie 0%) + data zakupu | sprzedaż rzeczy ruchomych przed upływem pół roku od końca miesiąca zakupu podlega PIT. Do potwierdzenia u księgowego |
 | Szanse ocen | podawane jako prognoza | pokazywane z ostrzeżeniem | raport PSA obejmuje karty wyselekcjonowane przez właścicieli, a prosto z boxa szanse mogą być niższe |
 
 ## Założenia, które wciąż są szacunkami
 
 - Ceny PSA 10 i PSA 9 to **najtańsze oferty**, a nie transakcje. Dlatego suwak spadku cen jest na pierwszym planie.
-- PSA 8: 200 zł za sztukę, brak danych.
+- Espeon PSA 8: 200 zł, brak danych.
 - Reszta boxa: 125 zł za otwarty zestaw.
 - Wysyłka do PSA i z powrotem: 110 zł. Obsługa odprawy: 30 zł.
 - Cło 2,7%. Może wynieść 0%, jeśli zostanie uznane pochodzenie z Japonii.

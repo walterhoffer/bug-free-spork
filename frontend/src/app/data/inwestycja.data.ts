@@ -88,8 +88,8 @@ const IMPORT: Dane['import'] = {
 const CENY: Dane['ceny'] = {
   umbreon: {
     10: eur(325, 'Cardmarket, najtańsza oferta, 2026-12-06'),
-    9: usd(121, 'eBay, oferty $92–205 (mediana), grudzień 2026'),
-    8: szac(zl(200, 'brak danych')),
+    9: eur(200, 'Cardmarket, oferty ok. 200 €, 2026-12-06'),
+    8: eur(99.98, 'Cardmarket, najtańsza oferta, 2026-12-06'),
   },
   espeon: {
     10: eur(279, 'Cardmarket, najtańsza oferta, 2026-12-06'),
