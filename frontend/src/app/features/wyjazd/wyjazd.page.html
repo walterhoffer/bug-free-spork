@@ -1,0 +1,51 @@
+<div class="strona">
+  <section class="panel">
+    <h2>Koszt wyjazdu do Tokio</h2>
+    <p class="panel__opis">
+      Jedna osoba, lot z Warszawy, hotel biznesowy. Wszystkie kwoty to szacunki z pliku danych
+      (sekcja WYJAZD), przeliczone po kursach z zakładki „Ceny i karty”.
+    </p>
+
+    <label class="suwak">
+      <span class="suwak__opis">
+        Długość wyjazdu
+        <strong class="liczba">{{ koszty().dni }} dni</strong>
+      </span>
+      <input type="range" min="3" max="21" step="1" [value]="dni()" (input)="ustawDni($event)" />
+    </label>
+
+    <div class="podsumowanie">
+      <div>
+        <span class="kafel__etykieta">Razem</span>
+        <p class="podsumowanie__kwota liczba">{{ koszty().razem | pln }}</p>
+      </div>
+      <p class="kafel__opis">
+        Lot {{ lot | pln }}, a na miejscu ok.
+        <strong class="liczba">{{ koszty().dziennieNaMiejscu | pln }}</strong> dziennie (nocleg,
+        jedzenie, transport i reszta).
+      </p>
+    </div>
+
+    <table class="tabela">
+      <tbody>
+        @for (p of koszty().pozycje; track p.nazwa) {
+          <tr>
+            <td>
+              {{ p.nazwa }}
+              @if (p.opis) {
+                <div class="drobne">{{ p.opis }}</div>
+              }
+            </td>
+            <td class="num">{{ p.pln | pln }}</td>
+          </tr>
+        }
+        <tr class="suma">
+          <td>Razem</td>
+          <td class="num">{{ koszty().razem | pln }}</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <app-kalkulator-zakupu [kosztPodrozy]="koszty().razem" />
+</div>

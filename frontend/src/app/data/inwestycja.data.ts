@@ -15,6 +15,7 @@
  *    Sprzedana? status: 'sprzedana' i sprzedanaZa: eur(…) (cena brutto, przed prowizją).
  *    Scenariusze i szanse same zawężą się do kart, których ocena jest jeszcze nieznana.
  *  - Sprzedany otwarty zestaw: dopisz cenę do RESZTA_BOXOW.sprzedane.
+ *  - WYJAZD to szacunkowe koszty wyjazdu do Tokio (zakładka Wyjazd do Tokio).
  *  - SYMULACJA to założenia zakładki Symulacja (ten sam zakup przy innej liczbie boxów).
  */
 import { eur, jpy, szac, usd, zl } from '../logika/pieniadze';
@@ -191,6 +192,17 @@ const SYMULACJA: Dane['symulacja'] = {
   limitBagazu: eur(430, 'zwolnienie dla podróżnych, transport lotniczy'),
 };
 
+const WYJAZD: Dane['wyjazd'] = {
+  lot: szac(zl(3400, 'Warszawa–Tokio w obie strony, zwykle 3 100–4 400 zł (Kayak, Momondo)')),
+  noclegZaNoc: szac(jpy(12000, 'hotel biznesowy (APA, Toyoko Inn), zwykle 7 000–16 500 ¥')),
+  jedzenieDziennie: szac(jpy(5000, 'konbini, ramen, izakaya')),
+  transportDziennie: szac(jpy(1500, 'metro i JR po Tokio')),
+  dojazdLotnisko: szac(jpy(3000, 'w obie strony; z Hanedy taniej, z Narity drożej')),
+  ubezpieczenie: szac(zl(120, 'polisa turystyczna na tydzień')),
+  internet: szac(zl(60, 'eSIM na cały wyjazd')),
+  dni: 7,
+};
+
 export const DANE: Dane = {
   kursy: KURSY,
   koszty: KOSZTY,
@@ -204,4 +216,5 @@ export const DANE: Dane = {
   resztaBoxow: RESZTA_BOXOW,
   ustawienia: USTAWIENIA,
   symulacja: SYMULACJA,
+  wyjazd: WYJAZD,
 };

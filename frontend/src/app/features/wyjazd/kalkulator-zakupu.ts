@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject, input, signal } from '@angular/core';
 import { InwestycjaStore } from '../../inwestycja.store';
 import { porownajZakup } from '../../logika/oszczednosc';
 import { FORMAT_PIPES } from '../../ui/format.pipes';
@@ -17,7 +17,8 @@ export class KalkulatorZakupu {
   protected readonly wartosc = signal(3000);
   /** null: waga szacowana z wartości towaru. */
   protected readonly waga = signal<number | null>(null);
-  protected readonly kosztPodrozy = signal(0);
+  /** Koszt wyjazdu z zakładki, odejmowany od oszczędności. */
+  readonly kosztPodrozy = input(0);
   protected readonly doliczCloIVat = signal(false);
 
   protected readonly wynik = computed(() =>
@@ -42,10 +43,6 @@ export class KalkulatorZakupu {
   protected ustawWage(e: Event): void {
     const n = this.liczba(e);
     this.waga.set(n && n > 0 ? n : null);
-  }
-
-  protected ustawPodroz(e: Event): void {
-    this.kosztPodrozy.set(this.liczba(e) ?? 0);
   }
 
   protected ustawCloIVat(e: Event): void {

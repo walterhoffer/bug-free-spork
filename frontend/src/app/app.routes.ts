@@ -15,12 +15,18 @@ export const routes: Routes = [
   {
     path: 'scenariusze',
     title: 'Scenariusze · Umbreon & Espeon PSA',
-    loadComponent: () => import('./features/scenariusze/scenariusze.page').then((m) => m.ScenariuszePage),
+    loadComponent: () =>
+      import('./features/scenariusze/scenariusze.page').then((m) => m.ScenariuszePage),
   },
   {
     path: 'symulacja',
     title: 'Symulacja · Umbreon & Espeon PSA',
     loadComponent: () => import('./features/symulacja/symulacja.page').then((m) => m.SymulacjaPage),
+  },
+  {
+    path: 'wyjazd',
+    title: 'Wyjazd do Tokio · Umbreon & Espeon PSA',
+    loadComponent: () => import('./features/wyjazd/wyjazd.page').then((m) => m.WyjazdPage),
   },
   {
     path: 'ceny',

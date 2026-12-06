@@ -64,12 +64,14 @@
     padding-top: var(--space-5);
   }
 
+  // Sześć zakładek: na telefonie w dwóch rzędach po trzy.
   .zakladki nav {
     display: flex;
+    flex-wrap: wrap;
   }
 
   .zakladki a {
-    flex: 1 1 auto;
+    flex: 1 1 30%;
     padding-inline: 0.375rem;
     font-size: var(--text-xs);
     text-align: center;

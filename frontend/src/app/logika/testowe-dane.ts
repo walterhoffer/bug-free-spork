@@ -47,6 +47,16 @@ export function testoweDane(zmiany: Partial<Dane> = {}): Dane {
       maxBoxow: 20,
       limitBagazu: eur(430),
     },
+    wyjazd: {
+      lot: zl(3000),
+      noclegZaNoc: zl(200),
+      jedzenieDziennie: zl(100),
+      transportDziennie: zl(30),
+      dojazdLotnisko: zl(60),
+      ubezpieczenie: zl(100),
+      internet: zl(50),
+      dni: 7,
+    },
     ...zmiany,
   };
 }

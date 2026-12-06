@@ -116,6 +116,23 @@ export interface Symulacja {
   limitBagazu: Kwota;
 }
 
+/** Założenia zakładki Wyjazd do Tokio: koszt jednej osoby. */
+export interface Wyjazd {
+  /** Bilet lotniczy w obie strony. */
+  lot: Kwota;
+  noclegZaNoc: Kwota;
+  jedzenieDziennie: Kwota;
+  /** Metro i pociągi po mieście. */
+  transportDziennie: Kwota;
+  /** Dojazd z lotniska i na lotnisko, razem. */
+  dojazdLotnisko: Kwota;
+  ubezpieczenie: Kwota;
+  /** eSIM albo inny internet na cały wyjazd. */
+  internet: Kwota;
+  /** Domyślna długość wyjazdu w dniach (noce = dni − 1). */
+  dni: number;
+}
+
 export interface Dane {
   kursy: Kursy;
   koszty: Koszt[];
@@ -130,4 +147,5 @@ export interface Dane {
   resztaBoxow: ResztaBoxow;
   ustawienia: Ustawienia;
   symulacja: Symulacja;
+  wyjazd: Wyjazd;
 }

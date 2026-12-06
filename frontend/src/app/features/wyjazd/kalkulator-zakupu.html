@@ -34,20 +34,6 @@
         <span class="pole__jednostka">kg</span>
       </span>
     </label>
-    <label class="pole">
-      <span class="pole__etykieta">Koszt podróży <span class="drobne">(opcjonalnie)</span></span>
-      <span class="pole__wejscie">
-        <input
-          type="number"
-          inputmode="decimal"
-          min="0"
-          step="100"
-          placeholder="0"
-          (input)="ustawPodroz($event)"
-        />
-        <span class="pole__jednostka">zł</span>
-      </span>
-    </label>
   </div>
 
   <label class="zgloszenie">
@@ -73,7 +59,7 @@
     </div>
     @if (kosztPodrozy() > 0) {
       <div class="wynik__podroz">
-        <span class="kafel__etykieta">Po odjęciu podróży</span>
+        <span class="kafel__etykieta">Po odjęciu kosztu wyjazdu</span>
         <p
           class="wynik__netto liczba"
           [class.dodatni]="wynik().netto >= 0"
@@ -83,10 +69,10 @@
         </p>
         <p class="kafel__opis">
           @if (wynik().progPodrozy; as prog) {
-            Podróż za {{ kosztPodrozy() | pln }} zwraca się przy towarze za co najmniej
+            Wyjazd za {{ kosztPodrozy() | pln }} zwraca się przy towarze za co najmniej
             <strong class="liczba">{{ prog | pln }}</strong>.
           } @else {
-            Przy tych założeniach oszczędność nie pokrywa kosztu podróży.
+            Przy tych założeniach oszczędność nie pokrywa kosztu wyjazdu.
           }
         </p>
       </div>
