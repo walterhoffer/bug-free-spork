@@ -28,14 +28,28 @@ const KURSY: Dane['kursy'] = {
 };
 
 const KOSZTY: Dane['koszty'] = [
-  // Płatność w ZenMarket: 37 500 ¥ = 1045,84 zł. Trzy pozycje poniżej sumują się do tej kwoty.
+  // Płatność w ZenMarket: 37 500 ¥ = 1045,84 zł. Pięć pozycji poniżej sumuje się do tej kwoty.
   {
-    id: 'boxy',
+    id: 'box-ehfr2',
     etap: 'zakup',
-    nazwa: '3 boxy',
-    kwota: jpy(34990, 'ZenMarket: 11 500 ¥ (ehfr2) + 12 000 ¥ (ehfr3) + 11 490 ¥ (ehfr5)'),
+    nazwa: 'Box #1 (ehfr2)',
+    kwota: jpy(11500, 'ZenMarket, zamówienie ehfr2'),
     status: 'zaplacone',
     notatka: 'Dostawa do magazynu w Japonii w cenie.',
+  },
+  {
+    id: 'box-ehfr3',
+    etap: 'zakup',
+    nazwa: 'Box #2 (ehfr3)',
+    kwota: jpy(12000, 'ZenMarket, zamówienie ehfr3'),
+    status: 'zaplacone',
+  },
+  {
+    id: 'box-ehfr5',
+    etap: 'zakup',
+    nazwa: 'Box #3 (ehfr5)',
+    kwota: jpy(11490, 'ZenMarket, zamówienie ehfr5'),
+    status: 'zaplacone',
   },
   {
     id: 'prowizja-zenmarket',
