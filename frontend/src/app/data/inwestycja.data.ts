@@ -195,14 +195,15 @@ const SYMULACJA: Dane['symulacja'] = {
 const WYJAZD: Dane['wyjazd'] = {
   lot: szac(zl(3400, 'Warszawa–Tokio w obie strony, zwykle 3 100–4 400 zł (Kayak, Momondo)')),
   noclegZaNoc: szac(
-    jpy(15000, 'zwykły pokój w hotelu 3★ z własną łazienką, zwykle 11 000–18 000 ¥'),
+    jpy(15000, 'pokój dwuosobowy w hotelu 3★ z własną łazienką, zwykle 11 000–18 000 ¥'),
   ),
   jedzenieDziennie: szac(jpy(5000, 'konbini, ramen, izakaya')),
   transportDziennie: szac(jpy(1500, 'metro i JR po Tokio')),
   dojazdLotnisko: szac(jpy(3000, 'w obie strony; z Hanedy taniej, z Narity drożej')),
-  ubezpieczenie: szac(zl(120, 'polisa turystyczna na tydzień')),
-  internet: szac(zl(60, 'eSIM na cały wyjazd')),
+  ubezpieczenie: szac(zl(120, 'polisa turystyczna na tydzień, na osobę')),
+  internet: szac(zl(60, 'eSIM na cały wyjazd, na osobę')),
   dni: 7,
+  osoby: 2,
 };
 
 export const DANE: Dane = {

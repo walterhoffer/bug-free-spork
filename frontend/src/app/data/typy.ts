@@ -116,10 +116,11 @@ export interface Symulacja {
   limitBagazu: Kwota;
 }
 
-/** Założenia zakładki Wyjazd do Tokio: koszt jednej osoby. */
+/** Założenia zakładki Wyjazd do Tokio. Kwoty na osobę, nocleg na pokój. */
 export interface Wyjazd {
   /** Bilet lotniczy w obie strony. */
   lot: Kwota;
+  /** Cena pokoju za noc (pokój dla dwóch osób). */
   noclegZaNoc: Kwota;
   jedzenieDziennie: Kwota;
   /** Metro i pociągi po mieście. */
@@ -131,6 +132,8 @@ export interface Wyjazd {
   internet: Kwota;
   /** Domyślna długość wyjazdu w dniach (noce = dni − 1). */
   dni: number;
+  /** Domyślna liczba osób; na każde dwie osoby jeden pokój. */
+  osoby: number;
 }
 
 export interface Dane {

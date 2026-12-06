@@ -2,9 +2,25 @@
   <section class="panel">
     <h2>Koszt wyjazdu do Tokio</h2>
     <p class="panel__opis">
-      Jedna osoba, lot z Warszawy, zwykły pokój w hotelu z własną łazienką. Wszystkie kwoty to
-      szacunki z pliku danych (sekcja WYJAZD), przeliczone po kursach z zakładki „Ceny i karty”.
+      Lot z Warszawy, pokój dwuosobowy w hotelu z własną łazienką (jeden pokój na każde dwie osoby).
+      Wszystkie kwoty to szacunki z pliku danych (sekcja WYJAZD), przeliczone po kursach z zakładki
+      „Ceny i karty”.
     </p>
+
+    <div class="ustawienia">
+      <div class="segment" role="group" aria-label="Liczba osób">
+        @for (n of liczbyOsob; track n) {
+          <button
+            type="button"
+            [class.active]="osoby() === n"
+            [attr.aria-pressed]="osoby() === n"
+            (click)="osoby.set(n)"
+          >
+            {{ n === 1 ? '1 osoba' : n + ' osoby' }}
+          </button>
+        }
+      </div>
+    </div>
 
     <label class="suwak">
       <span class="suwak__opis">
@@ -16,11 +32,16 @@
 
     <div class="podsumowanie">
       <div>
-        <span class="kafel__etykieta">Razem</span>
+        <span class="kafel__etykieta">
+          Razem{{ koszty().osoby > 1 ? ' za ' + koszty().osoby + ' osoby' : '' }}
+        </span>
         <p class="podsumowanie__kwota liczba">{{ koszty().razem | pln }}</p>
       </div>
       <p class="kafel__opis">
-        Lot {{ lot | pln }}, a na miejscu ok.
+        @if (koszty().osoby > 1) {
+          Na osobę <strong class="liczba">{{ koszty().naOsobe | pln }}</strong>.
+        }
+        {{ koszty().osoby > 1 ? 'Loty' : 'Lot' }} {{ loty() | pln }}, a na miejscu ok.
         <strong class="liczba">{{ koszty().dziennieNaMiejscu | pln }}</strong> dziennie (nocleg,
         jedzenie, transport i reszta).
       </p>

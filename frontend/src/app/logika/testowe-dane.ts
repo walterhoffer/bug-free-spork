@@ -56,6 +56,7 @@ export function testoweDane(zmiany: Partial<Dane> = {}): Dane {
       ubezpieczenie: zl(100),
       internet: zl(50),
       dni: 7,
+      osoby: 1,
     },
     ...zmiany,
   };
