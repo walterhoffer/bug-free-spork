@@ -22,9 +22,9 @@ import { Dane } from './typy';
 const KURSY: Dane['kursy'] = {
   EUR: 4.25,
   USD: 3.65,
-  // 38 000 ¥ zapłacone przez ZenMarket = 1059,77 zł. Po odjęciu 3,5% za zasilenie konta
-  // wychodzi ok. 0,0270 zł/¥. Wcześniejsze 2,40 zł/100 ¥ z rozmowy było nieaktualne.
-  JPY: 0.027,
+  // 37 500 ¥ zapłacone przez ZenMarket = 1045,84 zł (0,02789 zł/¥). Po odjęciu 3,5% za
+  // zasilenie konta wychodzi ok. 0,02695 zł/¥. Wcześniejsze 2,40 zł/100 ¥ z rozmowy było nieaktualne.
+  JPY: 0.02695,
 };
 
 const KOSZTY: Dane['koszty'] = [
@@ -33,8 +33,8 @@ const KOSZTY: Dane['koszty'] = [
     etap: 'zakup',
     nazwa: '3 boxy + prowizje ZenMarket',
     kwota: zl(
-      1059.77,
-      'ZenMarket: boxy 11 500 ¥ (ehfr2) + 12 000 ¥ (ehfr3) + 11 490 ¥ (ehfr5) = 34 990 ¥, + prowizje',
+      1045.84,
+      'ZenMarket: boxy 11 500 ¥ (ehfr2) + 12 000 ¥ (ehfr3) + 11 490 ¥ (ehfr5) = 34 990 ¥, + 2 510 ¥ prowizji; razem 37 500 ¥',
     ),
     status: 'zaplacone',
     notatka: 'Dostawa do magazynu w Japonii w cenie, konsolidacja i standardowe pakowanie 0 zł.',
