@@ -32,8 +32,11 @@ const KOSZTY: Dane['koszty'] = [
     id: 'boxy',
     etap: 'zakup',
     nazwa: '3 boxy + prowizje ZenMarket',
-    kwota: zl(1059.77, 'ZenMarket: 35 500 ¥ boxy + 2 400 ¥ prowizji, razem 38 000 ¥'),
-    status: 'znane',
+    kwota: zl(
+      1059.77,
+      'ZenMarket: boxy 11 500 ¥ (ehfr2) + 12 000 ¥ (ehfr3) + 11 490 ¥ (ehfr5) = 34 990 ¥, + prowizje',
+    ),
+    status: 'zaplacone',
     notatka: 'Dostawa do magazynu w Japonii w cenie, konsolidacja i standardowe pakowanie 0 zł.',
   },
   {
@@ -80,7 +83,7 @@ const KOSZTY: Dane['koszty'] = [
 
 const IMPORT: Dane['import'] = {
   // Wartość celna = towar + transport do UE. Prowizje ZenMarket nie wchodzą.
-  wartoscCelna: [jpy(35500, 'boxy'), jpy(8800, 'EMS')],
+  wartoscCelna: [jpy(34990, 'boxy'), jpy(8800, 'EMS')],
   stawkaCla: 2.7, // 0%, jeśli zostanie uznane pochodzenie japońskie (umowa UE–Japonia)
   stawkaVat: 23,
 };
