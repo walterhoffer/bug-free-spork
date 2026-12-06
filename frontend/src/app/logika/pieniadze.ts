@@ -41,7 +41,13 @@ export function formatKwota(k: Kwota): string {
   return k.waluta === 'USD' ? `$${liczba}` : `${liczba} ${SYMBOL[k.waluta]}`;
 }
 
+export function formatLiczba(n: number): string {
+  return new Intl.NumberFormat('pl-PL', { maximumFractionDigits: 2 }).format(n);
+}
+
 export function formatProcent(p: number): string {
+  if (p > 0.999 && p < 1) return '> 99,9%';
+  if (p > 0 && p < 0.000001) return '< 0,0001%';
   const proc = p * 100;
   const miejsca = proc >= 10 ? 1 : proc >= 0.1 ? 2 : 4;
   return `${new Intl.NumberFormat('pl-PL', { maximumFractionDigits: miejsca }).format(proc)}%`;

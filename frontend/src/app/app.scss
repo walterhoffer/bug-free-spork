@@ -9,12 +9,11 @@
   gap: var(--space-3);
   max-width: var(--content-width);
   margin: 0 auto;
-  padding: var(--space-6) 0 var(--space-5);
+  padding: var(--space-6) 0 var(--space-4);
 
   h1 {
     font-size: var(--text-lg);
     font-weight: 700;
-    line-height: 1.2;
     color: var(--text);
   }
 }
@@ -38,9 +37,18 @@
 }
 
 .app-header__subtitle {
-  margin-top: var(--space-1);
+  margin: var(--space-1) 0 0;
   font-size: var(--text-sm);
   color: var(--text-muted);
+}
+
+.zakladki {
+  max-width: var(--content-width);
+  margin: 0 auto var(--space-5);
+
+  a {
+    text-decoration: none;
+  }
 }
 
 @media (max-width: 480px) {

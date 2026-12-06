@@ -1,7 +1,26 @@
 import { Routes } from '@angular/router';
 
 export const routes: Routes = [
-  { path: '', pathMatch: 'full', redirectTo: 'todos' },
-  { path: 'todos', loadComponent: () => import('./features/todos/todos.page').then((m) => m.TodosPage) },
-  { path: '**', redirectTo: 'todos' },
+  {
+    path: '',
+    pathMatch: 'full',
+    title: 'Przegląd · Umbreon & Espeon PSA',
+    loadComponent: () => import('./features/przeglad/przeglad.page').then((m) => m.PrzegladPage),
+  },
+  {
+    path: 'koszty',
+    title: 'Koszty · Umbreon & Espeon PSA',
+    loadComponent: () => import('./features/koszty/koszty.page').then((m) => m.KosztyPage),
+  },
+  {
+    path: 'scenariusze',
+    title: 'Scenariusze · Umbreon & Espeon PSA',
+    loadComponent: () => import('./features/scenariusze/scenariusze.page').then((m) => m.ScenariuszePage),
+  },
+  {
+    path: 'ceny',
+    title: 'Ceny i karty · Umbreon & Espeon PSA',
+    loadComponent: () => import('./features/ceny/ceny.page').then((m) => m.CenyPage),
+  },
+  { path: '**', redirectTo: '' },
 ];

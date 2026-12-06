@@ -59,3 +59,13 @@ describe('prawdziwe dane', () => {
     expect(razem).toBeLessThan(2700);
   });
 });
+
+describe('formatProcent', () => {
+  it('nie zaokrągla prawie pewnych wyników do 100%', async () => {
+    const { formatProcent } = await import('./pieniadze');
+    expect(formatProcent(0.9999993)).toBe('> 99,9%');
+    expect(formatProcent(1)).toBe('100%');
+    expect(formatProcent(0.4199)).toBe('42%');
+    expect(formatProcent(0.0353)).toBe('3,53%');
+  });
+});

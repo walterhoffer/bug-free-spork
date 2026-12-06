@@ -1,5 +1,5 @@
 import { Dane, Etap, Kwota, StatusKosztu } from '../data/typy';
-import { naPln, zl } from './pieniadze';
+import { formatLiczba, naPln, zl } from './pieniadze';
 
 export interface PozycjaKosztu {
   id: string;
@@ -49,7 +49,7 @@ export function pozycjeKosztow(dane: Dane): PozycjaKosztu[] {
     {
       id: 'clo',
       etap: 'import',
-      nazwa: `Cło ${dane.import.stawkaCla}%`,
+      nazwa: `Cło ${formatLiczba(dane.import.stawkaCla)}%`,
       kwota: dane.import.faktyczneClo ?? zl(imp.clo),
       ilosc: 1,
       pln: imp.clo,
@@ -59,7 +59,7 @@ export function pozycjeKosztow(dane: Dane): PozycjaKosztu[] {
     {
       id: 'vat',
       etap: 'import',
-      nazwa: `VAT importowy ${dane.import.stawkaVat}%`,
+      nazwa: `VAT importowy ${formatLiczba(dane.import.stawkaVat)}%`,
       kwota: dane.import.faktycznyVat ?? zl(imp.vat),
       ilosc: 1,
       pln: imp.vat,
